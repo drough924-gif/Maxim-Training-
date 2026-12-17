@@ -27,6 +27,9 @@ import org.jspecify.annotations.Nullable;
  * Bow range: strafing target bots at a distance that grows with the difficulty.
  */
 public class BowDrill extends Drill {
+	/** Distance to the targets per level, in blocks. */
+	public static final int[] DISTANCE = {12, 16, 20, 26, 32, 40};
+
 	private static final int TIME = 60 * 20;
 	private @Nullable BlockPos playerPad;
 	private @Nullable BlockPos targetPad;
@@ -59,7 +62,7 @@ public class BowDrill extends Drill {
 
 	@Override
 	protected void setup() {
-		this.distance = this.difficulty.pick(12, 16, 20, 26, 32, 40);
+		this.distance = this.difficulty.pick(DISTANCE);
 		int y = Arena.skyY(this.level, this.player.getY());
 		BlockPos base = BlockPos.containing(this.player.getX(), y, this.player.getZ());
 		this.playerPad = base;

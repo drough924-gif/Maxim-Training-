@@ -257,7 +257,7 @@ public class BotTrackingSession extends AimSession {
 		} else if (MaximTrainingClient.botRemove.matches(key) && !this.bots.isEmpty()) {
 			this.removeBot();
 			this.play(SoundEvents.NOTE_BLOCK_BASS, 0.9F, 0.35F);
-			this.floater("\u22121 Bot   \u00b7   " + this.bots.size(), Theme.TEXT_2);
+			this.floater("\u20131 Bot   \u00b7   " + this.bots.size(), Theme.TEXT_2);
 		}
 	}
 

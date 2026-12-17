@@ -23,6 +23,9 @@ import org.jspecify.annotations.Nullable;
  * jumps, everything disappears on "Beenden".
  */
 public class ParkourDrill extends Drill {
+	/** Jumps of a course per level. */
+	public static final int[] JUMPS = {12, 14, 16, 18, 20, 24};
+
 	private static final BlockState[] PALETTE = {
 		Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.MAGENTA).defaultBlockState(), Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.PURPLE).defaultBlockState(),
 		Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.BLUE).defaultBlockState(), Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE).defaultBlockState(),
@@ -74,7 +77,7 @@ public class ParkourDrill extends Drill {
 		this.lowestY = y;
 		// start platform 5x5
 		this.platform(origin, 2, Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState(), Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.GRAY).defaultBlockState());
-		int jumps = this.difficulty.pick(12, 14, 16, 18, 20, 24);
+		int jumps = this.difficulty.pick(JUMPS);
 		int[] cur = {0, 0, 2}; // local x (right), y, z (forward) of the current pad edge
 		int curSize = 2;
 		for (int i = 0; i < jumps; i++) {

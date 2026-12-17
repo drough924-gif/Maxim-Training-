@@ -31,6 +31,8 @@ public final class Stats {
 	public Map<String, Best> bests = new LinkedHashMap<>();
 	public List<Entry> history = new ArrayList<>();
 	public List<String> days = new ArrayList<>();
+	/** Per mode: how often it was played and won, and which levels were beaten (kept forever, unlike the history). */
+	public Map<String, Progress> progress = new LinkedHashMap<>();
 
 	public static final class Entry {
 		public String mode = "";
@@ -50,6 +52,29 @@ public final class Stats {
 	}
 
 	/** Result of {@link #record}. */
+	public static final class Progress {
+		public int played;
+		public int won;
+		/** Bit {@code i} is set once level {@code i} was won. */
+		public int beaten;
+
+		public boolean beaten(int level) {
+			return (this.beaten >> level & 1) != 0;
+		}
+
+		/** Number of different levels won. */
+		public int levels() {
+			return Integer.bitCount(this.beaten);
+		}
+
+		/** The hardest level won, or -1. */
+		public int highest() {
+			return 31 - Integer.numberOfLeadingZeros(this.beaten);
+		}
+	}
+
+	private static final Progress NONE = new Progress();
+
 	public record Outcome(int xp, boolean newBest, int previousBest, Rank rankBefore, Rank rankAfter) {
 		public boolean rankUp() {
 			return this.rankAfter.ordinal() > this.rankBefore.ordinal();
@@ -76,6 +101,13 @@ public final class Stats {
 					}
 					if (stats.days == null) {
 						stats.days = new ArrayList<>();
+					}
+					if (stats.progress == null) {
+						// files from before the progress map: rebuild it from the kept history
+						stats.progress = new LinkedHashMap<>();
+						for (Entry e : stats.history) {
+							stats.count(e.mode, e.difficulty, e.success);
+						}
 					}
 					return stats;
 				}
@@ -133,6 +165,7 @@ public final class Stats {
 			b.difficulty = difficulty;
 			this.bests.put(mode, b);
 		}
+		this.count(mode, difficulty, success);
 		this.xp += gained;
 		this.sessions++;
 		this.trainingSeconds += Math.max(0, seconds);
@@ -146,6 +179,20 @@ public final class Stats {
 
 	public Rank rank() {
 		return Rank.of(this.xp);
+	}
+
+	private void count(String mode, int difficulty, boolean success) {
+		Progress progress = this.progress.computeIfAbsent(mode, key -> new Progress());
+		progress.played++;
+		if (success) {
+			progress.won++;
+			progress.beaten |= 1 << Math.clamp(difficulty, 0, 5);
+		}
+	}
+
+	/** Played/won counts of a mode; an empty record (do not change it) when it was never played. */
+	public Progress progress(String mode) {
+		return this.progress.getOrDefault(mode, NONE);
 	}
 
 	public int best(String mode) {
@@ -203,6 +250,7 @@ public final class Stats {
 		this.bests.clear();
 		this.history.clear();
 		this.days.clear();
+		this.progress.clear();
 		this.save();
 	}
 }

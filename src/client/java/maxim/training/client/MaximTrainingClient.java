@@ -32,6 +32,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import org.jspecify.annotations.Nullable;
 
 public final class MaximTrainingClient implements ClientModInitializer {
 	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(MaximTraining.id("main"));
@@ -104,12 +105,33 @@ public final class MaximTrainingClient implements ClientModInitializer {
 		return mc.getConnection() != null && ClientPlayNetworking.canSend(DrillStartPayload.TYPE);
 	}
 
+	/**
+	 * Why a training cannot start right now, or null when it can.
+	 *
+	 * @param needsServer whether it runs on the server (arenas and bots)
+	 */
+	public static @Nullable String trainingBlocker(boolean needsServer) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.level == null) {
+			return "Nur in einer Welt möglich";
+		}
+		if (needsServer && !serverDrills()) {
+			return "Braucht die Mod auf dem Server";
+		}
+		if (Sessions.running() || DrillState.active()) {
+			return "Es läuft schon ein Training";
+		}
+		return null;
+	}
+
 	/** Asks the server to start a drill; returns false when the server cannot run drills. */
 	public static boolean startDrill(String drill, int difficulty, int count, String variant) {
 		if (!serverDrills()) {
 			return false;
 		}
 		Sessions.stop(true);
+		// "Nochmal" on the result card repeats the same setup
+		DrillState.lastCount = count;
 		ClientPlayNetworking.send(new DrillStartPayload(drill, difficulty, count, variant));
 		return true;
 	}

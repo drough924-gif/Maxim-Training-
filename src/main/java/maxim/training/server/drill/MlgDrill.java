@@ -25,6 +25,9 @@ import org.jspecify.annotations.Nullable;
  * powder snow or twisting vines. Height and pressure grow with the difficulty.
  */
 public class MlgDrill extends Drill {
+	/** Fall height per level, in blocks. */
+	public static final int[] HEIGHT = {12, 18, 24, 32, 45, 60};
+
 	private enum State { READY, FALLING, LANDED }
 
 	private static final Item[] MIX = {Items.WATER_BUCKET, Items.COBWEB, Items.SLIME_BLOCK, Items.OAK_BOAT, Items.POWDER_SNOW_BUCKET, Items.TWISTING_VINES};
@@ -76,7 +79,7 @@ public class MlgDrill extends Drill {
 
 	@Override
 	protected void setup() {
-		this.height = this.difficulty.pick(12, 18, 24, 32, 45, 60);
+		this.height = this.difficulty.pick(HEIGHT);
 		int baseY = Math.min(this.level.getMaxY() - this.height - 10, Arena.skyY(this.level, this.player.getY()) - 30);
 		this.ground = BlockPos.containing(this.player.getX(), baseY, this.player.getZ());
 		this.top = this.ground.offset(0, this.height, 6);
