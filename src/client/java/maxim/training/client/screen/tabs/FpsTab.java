@@ -26,11 +26,11 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import org.jspecify.annotations.Nullable;
 
-/** FPS boost: live FPS, one-click profiles with exact undo, a system check, the best mods and PC tips. */
+/** FPS and ping: live FPS, one-click profiles with exact undo, a system check, the network page, the best mods and PC tips. */
 public class FpsTab extends Tab {
-	private static final String[] SECTIONS = {"Boost", "System-Check", "Mods", "PC-Tipps"};
+	private static final String[] SECTIONS = {"Boost", "System-Check", "Netzwerk", "Mods", "PC-Tipps"};
 
-	private record Tip(String icon, int color, String title, String text) {
+	record Tip(String icon, int color, String title, String text) {
 	}
 
 	private static final List<Tip> TIPS = List.of(
@@ -60,12 +60,12 @@ public class FpsTab extends Tab {
 	private static Profile selected = Profile.PVP;
 
 	public FpsTab() {
-		super("fps", "FPS-Boost", "gauge");
+		super("fps", "FPS & Ping", "gauge");
 	}
 
 	@Override
 	public String subtitle() {
-		return "Mehr FPS, weniger Ruckler, alles mit einem Klick rückgängig";
+		return "Mehr FPS, weniger Ruckler, besserer Ping";
 	}
 
 	@Override
@@ -82,7 +82,7 @@ public class FpsTab extends Tab {
 	public float render(Ui ui, Gfx g, Rect area) {
 		SystemCheck.start();
 		float y = area.y();
-		float segW = Math.min(area.w(), g.dpf(520));
+		float segW = Math.min(area.w(), g.dpf(620));
 		int picked = ui.segmented("fps:section", new Rect(area.x(), y, segW, g.dpf(34)), SECTIONS, section);
 		if (picked != section) {
 			section = picked;
@@ -100,8 +100,9 @@ public class FpsTab extends Tab {
 		Rect content = new Rect(area.x(), y, area.w(), area.h());
 		float h = switch (section) {
 			case 1 -> this.system(ui, g, content);
-			case 2 -> this.mods(ui, g, content);
-			case 3 -> this.tips(g, content);
+			case 2 -> NetworkPage.render(ui, g, content);
+			case 3 -> this.mods(ui, g, content);
+			case 4 -> tipCards(g, content, TIPS);
 			default -> this.boost(ui, g, content);
 		};
 		return y + h - area.y();
@@ -367,7 +368,7 @@ public class FpsTab extends Tab {
 				Rect fix = new Rect(chipX - g.dpf(12) - bw, r.y() + g.dpf(14), bw, g.dpf(28));
 				if (ui.button("fps:sys:fix:" + row.label(), fix, label, row.action() == SystemCheck.Action.MODS ? "chev_right" : "zap", Ui.Kind.SECONDARY)) {
 					if (row.action() == SystemCheck.Action.MODS) {
-						section = 2;
+						section = 3;
 						this.hub.pageChanged();
 					} else {
 						FpsMeter.startCompare("VSync aus");
@@ -517,19 +518,20 @@ public class FpsTab extends Tab {
 
 	// ------------------------------------------------------------------ tips
 
-	private float tips(Gfx g, Rect area) {
+	/** Tip cards in two columns (one on narrow screens); returns their height. */
+	static float tipCards(Gfx g, Rect area, List<Tip> tips) {
 		int cols = area.w() > g.dpf(700) ? 2 : 1;
 		float gap = g.dpf(12);
 		float cw = (area.w() - gap * (cols - 1)) / cols;
 		float y = area.y();
-		for (int i = 0; i < TIPS.size(); i += cols) {
+		for (int i = 0; i < tips.size(); i += cols) {
 			float rowH = 0.0F;
-			for (int c = 0; c < cols && i + c < TIPS.size(); c++) {
-				Tip tip = TIPS.get(i + c);
+			for (int c = 0; c < cols && i + c < tips.size(); c++) {
+				Tip tip = tips.get(i + c);
 				rowH = Math.max(rowH, g.dpf(62) + g.paragraphHeight(tip.text, Fonts.SMALL, cw - g.dpf(86), g.dpf(16)));
 			}
-			for (int c = 0; c < cols && i + c < TIPS.size(); c++) {
-				Tip tip = TIPS.get(i + c);
+			for (int c = 0; c < cols && i + c < tips.size(); c++) {
+				Tip tip = tips.get(i + c);
 				Rect r = new Rect(area.x() + c * (cw + gap), y, cw, rowH);
 				Widgets.panel(g, r);
 				Rect box = new Rect(r.x() + g.dpf(18), r.y() + g.dpf(18), g.dpf(38), g.dpf(38));

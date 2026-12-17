@@ -114,10 +114,10 @@ public final class NetCheck {
 			Link link = SystemCheck.link();
 			String adapter = SystemCheck.adapter();
 			out.add(switch (link) {
-				case LAN -> new Row("zap", "Verbindung", "LAN-Kabel", Level.GOOD, adapter.isEmpty() ? "Die beste Verbindung zum Zocken." : adapter);
-				case WLAN -> new Row("wind", "Verbindung", "WLAN", Level.WARN,
+				case LAN -> new Row("router", "Verbindung", "LAN-Kabel", Level.GOOD, adapter.isEmpty() ? "Die beste Verbindung zum Zocken." : adapter);
+				case WLAN -> new Row("wifi", "Verbindung", "WLAN", Level.WARN,
 					"Ein LAN-Kabel ist die beste Ping-Verbesserung überhaupt: weniger Schwankung und kein Paketverlust.");
-				case UNKNOWN -> new Row("wind", "Verbindung", "Unbekannt", Level.INFO, "Die Art der Verbindung ließ sich nicht erkennen.");
+				case UNKNOWN -> new Row("globe", "Verbindung", "Unbekannt", Level.INFO, "Die Art der Verbindung ließ sich nicht erkennen.");
 			});
 			progress = 0.1F;
 
@@ -170,13 +170,13 @@ public final class NetCheck {
 
 	private static Row signalRow(int signal) {
 		if (signal >= 75) {
-			return new Row("wind", "WLAN-Signal", signal + " %  \u00b7  stark", Level.GOOD, "Das Signal ist gut.");
+			return new Row("signal", "WLAN-Signal", signal + " %  \u00b7  stark", Level.GOOD, "Das Signal ist gut.");
 		}
 		if (signal >= 50) {
-			return new Row("wind", "WLAN-Signal", signal + " %  \u00b7  okay", Level.INFO,
+			return new Row("signal", "WLAN-Signal", signal + " %  \u00b7  okay", Level.INFO,
 				"Geht, aber näher am Router oder mit offenen Türen wird es stabiler.");
 		}
-		return new Row("wind", "WLAN-Signal", signal + " %  \u00b7  schwach", Level.BAD,
+		return new Row("signal", "WLAN-Signal", signal + " %  \u00b7  schwach", Level.BAD,
 			"Ein schwaches Signal macht Lag-Spitzen. Geh näher an den Router, nimm einen Repeater oder am besten ein LAN-Kabel.");
 	}
 
@@ -215,10 +215,10 @@ public final class NetCheck {
 	private static Row trafficRow(double down, double up) {
 		String value = String.format(Locale.GERMANY, "\u2193 %.1f MB/s  \u00b7  \u2191 %.1f MB/s", down, up);
 		if (down >= 1.5 || up >= 0.5) {
-			return new Row("layers", "Hintergrund", value, Level.WARN,
+			return new Row("download", "Hintergrund", value, Level.WARN,
 				"Gerade lädt oder sendet dein PC viel (Updates, Steam, Cloud, Streams). Pausier das, während du spielst.");
 		}
-		return new Row("layers", "Hintergrund", value + "  \u00b7  ruhig", Level.GOOD, "Nichts frisst gerade deine Leitung.");
+		return new Row("download", "Hintergrund", value + "  \u00b7  ruhig", Level.GOOD, "Nichts frisst gerade deine Leitung.");
 	}
 
 	// ------------------------------------------------------------------ measuring
