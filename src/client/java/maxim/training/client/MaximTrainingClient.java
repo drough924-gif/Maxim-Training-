@@ -1,0 +1,102 @@
+package maxim.training.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import maxim.training.MaximTraining;
+import maxim.training.client.entity.AimTargetRenderer;
+import maxim.training.client.entity.ClientTrainingBot;
+import maxim.training.client.hud.TrainingHud;
+import maxim.training.client.screen.HubScreen;
+import maxim.training.client.train.Sessions;
+import maxim.training.entity.AimTargetEntity;
+import maxim.training.entity.ModEntities;
+import maxim.training.entity.TrainingBot;
+import maxim.training.net.DrillHudPayload;
+import maxim.training.net.DrillResultPayload;
+import maxim.training.net.DrillStartPayload;
+import maxim.training.net.DrillStopPayload;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+
+public final class MaximTrainingClient implements ClientModInitializer {
+	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(MaximTraining.id("main"));
+	public static KeyMapping openMenu;
+	public static KeyMapping stopKey;
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public void onInitializeClient() {
+		TrainingBot.factory = (type, level) -> level instanceof ClientLevel ? new ClientTrainingBot(type, level) : new TrainingBot(type, level);
+
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.TRAINING_BOT,
+			(EntityRendererProvider<TrainingBot>) (EntityRendererProvider<?>) (EntityRendererProvider<ClientTrainingBot>) ctx -> new AvatarRenderer<>(ctx, false));
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.AIM_TARGET,
+			(EntityRendererProvider<AimTargetEntity>) AimTargetRenderer::new);
+
+		openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.open_menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, CATEGORY));
+		stopKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.stop", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, CATEGORY));
+
+		ClientTickEvents.END_CLIENT_TICK.register(MaximTrainingClient::tick);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, MaximTraining.id("training_hud"), TrainingHud::render);
+		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> graphics -> {
+			if (!Sessions.hidesCrosshair()) {
+				original.extractRenderState(graphics);
+			}
+		});
+
+		ClientPlayNetworking.registerGlobalReceiver(DrillHudPayload.TYPE, (payload, context) -> DrillState.onHud(payload));
+		ClientPlayNetworking.registerGlobalReceiver(DrillResultPayload.TYPE, (payload, context) -> DrillState.onResult(payload));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			Sessions.stop(true);
+			DrillState.clear();
+		});
+	}
+
+	private static void tick(Minecraft mc) {
+		while (openMenu.consumeClick()) {
+			if (mc.gui.screen() == null) {
+				mc.gui.setScreen(new HubScreen());
+			}
+		}
+		while (stopKey.consumeClick()) {
+			stopEverything();
+		}
+		Sessions.tick();
+		DrillState.tick();
+	}
+
+	/** Ends the client session and the server drill, if any. */
+	public static void stopEverything() {
+		Sessions.stop(true);
+		if (DrillState.active() && ClientPlayNetworking.canSend(DrillStopPayload.TYPE)) {
+			ClientPlayNetworking.send(DrillStopPayload.INSTANCE);
+		}
+	}
+
+	/** True when the connected server runs the mod (drills with arenas and fighting bots). */
+	public static boolean serverDrills() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.getConnection() != null && ClientPlayNetworking.canSend(DrillStartPayload.TYPE);
+	}
+
+	/** Asks the server to start a drill; returns false when the server cannot run drills. */
+	public static boolean startDrill(String drill, int difficulty, int count, String variant) {
+		if (!serverDrills()) {
+			return false;
+		}
+		Sessions.stop(true);
+		ClientPlayNetworking.send(new DrillStartPayload(drill, difficulty, count, variant));
+		return true;
+	}
+}
