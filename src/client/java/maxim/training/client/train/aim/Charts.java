@@ -73,8 +73,11 @@ final class Charts {
 				max = Math.max(max, Math.abs(v));
 			}
 			frame(g, area, this.label, String.format(Locale.GERMANY, "\u00b1%.0f\u00b0", max));
-			float x0 = area.x() + g.dpf(14);
-			float w = area.w() - g.dpf(28);
+			// the "too high / too low" labels get their own column so no bar covers them
+			float labels = area.x() + g.dpf(14);
+			float gutter = Math.max(g.width(this.above, Fonts.TINY), g.width(this.below, Fonts.TINY)) + g.dpf(12);
+			float x0 = labels + gutter;
+			float w = area.right() - g.dpf(14) - x0;
 			float top = area.y() + g.dpf(34);
 			float h = area.bottom() - g.dpf(12) - top;
 			float mid = top + h / 2.0F;
@@ -82,8 +85,8 @@ final class Charts {
 			float bandH = half * this.band / max;
 			g.rect(x0, mid - bandH, w, bandH * 2.0F, Theme.withAlpha(Theme.SUCCESS, 0x1C));
 			g.rect(x0, mid, w, Math.max(1.0F, g.dpf(1)), 0x30FFFFFF);
-			g.text(this.above, Fonts.TINY, x0 + g.dpf(2), top + g.dpf(5), Theme.TEXT_4);
-			g.text(this.below, Fonts.TINY, x0 + g.dpf(2), area.bottom() - g.dpf(17), Theme.TEXT_4);
+			g.text(this.above, Fonts.TINY, labels, top + g.dpf(5), Theme.TEXT_4);
+			g.text(this.below, Fonts.TINY, labels, area.bottom() - g.dpf(17), Theme.TEXT_4);
 			int n = Math.max(1, this.values.size());
 			float step = w / n;
 			float bw = Math.max(1.0F, Math.min(g.dpf(22), step - Math.max(1.0F, g.dpf(2))));

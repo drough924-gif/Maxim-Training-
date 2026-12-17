@@ -185,7 +185,9 @@ public class PlacementSession extends AimSession {
 		if (this.errors.isEmpty()) {
 			return "Fadenkreuz immer auf Kopfhöhe halten";
 		}
-		return String.format(Locale.GERMANY, "\u00d8 Höhenfehler %.1f\u00b0   \u00b7   \u00d8 %d ms   \u00b7   Perfekt %d", this.averageError(), this.averageTime(), this.perfect);
+		String error = String.format(Locale.GERMANY, "\u00d8 Höhenfehler %.1f\u00b0", this.averageError());
+		String time = this.times.isEmpty() ? "" : "   \u00b7   \u00d8 " + this.averageTime() + " ms";
+		return error + time + "   \u00b7   Perfekt " + this.perfect;
 	}
 
 	@Override

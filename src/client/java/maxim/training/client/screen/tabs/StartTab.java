@@ -245,9 +245,14 @@ public class StartTab extends Tab {
 		g.text(tip.title(), Fonts.BODY_B, x, r.y() + g.dpf(60), 0xFFFDE68A);
 		g.paragraph(tip.text(), Fonts.BODY, x, r.y() + g.dpf(74), r.w() - g.dpf(44), g.dpf(20), Theme.TEXT_2);
 		Rect link = new Rect(x - g.dpf(10), r.bottom() - g.dpf(48), g.dpf(150), g.dpf(34));
-		if (ui.button("tip:more", link, "Mehr Techniken", "chev_right", Ui.Kind.GHOST)) {
-			TechniquesTab.requestTechnique(tip.technique());
-			this.hub.open("techniques");
+		boolean fps = tip.technique().equals("fps");
+		if (ui.button("tip:more", link, fps ? "Zum FPS-Boost" : "Technik ansehen", "chev_right", Ui.Kind.GHOST)) {
+			if (fps) {
+				this.hub.open("fps");
+			} else {
+				TechniquesTab.requestTechnique(tip.technique());
+				this.hub.open("techniques");
+			}
 		}
 	}
 

@@ -6,7 +6,7 @@ import maxim.training.core.Difficulty;
 /** Every aim lab mode with its texts and the length options shown on the aim page. */
 public enum AimMode {
 	SENS("sens", "Sens-Finder", "scan", 0xFF8B5CF6,
-		"Findet deine perfekte Empfindlichkeit",
+		"Findet deine perfekte Sens",
 		"Fünf kurze Flick-Runden mit verschiedenen Empfindlichkeiten, ohne dass du weißt welche. Am Ende siehst du, womit du am schnellsten und genauesten triffst, und übernimmst sie mit einem Klick.",
 		new String[]{"Kurz", "Normal", "Genau"}, new int[]{6, 8, 11}, "Ziele pro Runde"),
 	GRIDSHOT("gridshot", "Gridshot", "grid", 0xFF06B6D4,
@@ -23,11 +23,11 @@ public enum AimMode {
 		new String[]{"20 Ziele", "30 Ziele", "45 Ziele"}, new int[]{20, 30, 45}, "Länge"),
 	TRACKING("tracking", "Tracking", "target", 0xFFF59E0B,
 		"Bleib auf dem strafenden Ziel",
-		"Ein Ziel strafet wie ein Gegner links und rechts. Halte das Fadenkreuz so lange wie möglich drauf. Die Basis für jede Kombo.",
+		"Ein Ziel bewegt sich wie ein strafender Gegner nach links und rechts. Halte das Fadenkreuz so lange wie möglich drauf. Die Basis für jede Kombo.",
 		new String[]{"30 s", "45 s", "60 s"}, new int[]{30, 45, 60}, "Dauer"),
 	BOTS("bots", "Bot-Tracking", "users", 0xFFEF4444,
 		"Laufende Bots im Fadenkreuz halten",
-		"Echte Spieler-Bots rennen, springen und strafen um dich herum. Halte sie im Fadenkreuz. Mit Pfeil hoch/runter spawnst und löschst du Bots, J beendet und löscht alle.",
+		"Spieler-Bots rennen, springen und strafen um dich herum. Halte sie im Fadenkreuz, der Bot darunter leuchtet grün. Während des Trainings holst du jederzeit Bots dazu oder löschst sie wieder.",
 		new String[]{"30 s", "60 s", "Endlos"}, new int[]{30, 60, 0}, "Dauer"),
 	PLACEMENT("placement", "Crosshair-Placement", "crosshair", 0xFF38BDF8,
 		"Fadenkreuz immer auf Kopfhöhe",

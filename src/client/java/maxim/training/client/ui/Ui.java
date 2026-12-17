@@ -200,10 +200,13 @@ public final class Ui {
 		return false;
 	}
 
-	/** Blocks every widget registered before this call (used under dialogs). */
+	/**
+	 * Blocks every widget registered before this call (used under dialogs): it takes the hover, so nothing below can
+	 * be hovered or clicked. Clicks are left alone, so a click right after a mouse jump still reaches the dialog's
+	 * buttons one frame later, once they are hovered.
+	 */
 	public void blockBelow(String id) {
 		this.interact(id, new Rect(-100000, -100000, 200000, 200000));
-		this.clicked(id, new Rect(-100000, -100000, 200000, 200000));
 		this.blockerDepth++;
 	}
 

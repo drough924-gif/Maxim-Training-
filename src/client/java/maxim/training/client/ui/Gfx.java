@@ -6,7 +6,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * Drawing in physical screen pixels.
@@ -18,7 +20,8 @@ import net.minecraft.world.item.ItemStack;
 public final class Gfx {
 	private static final Identifier CORNERS = MaximTraining.id("textures/gui/ui/corners.png");
 	private static final int CORNERS_W = 1176;
-	private static final int CORNERS_H = 576;
+	/** Rows: 0-3 filled corners, 4-7 and 8-11 outlines (1 and 2 px), 12-15 inverted corners (masks). */
+	private static final int CORNERS_H = 768;
 	private static final int MAX_R = 48;
 	private static final Identifier CIRCLES = MaximTraining.id("textures/gui/ui/circles.png");
 	private static final int CIRCLES_W = 2080;
@@ -32,6 +35,8 @@ public final class Gfx {
 		MaximTraining.id("textures/gui/ui/shadow_l.png")
 	};
 	private static final int[] SHADOW_B = {8, 16, 32};
+	private static boolean itemsReady;
+	private static long itemsChecked;
 
 	public final GuiGraphicsExtractor g;
 	/** Framebuffer size in pixels. */
@@ -237,6 +242,36 @@ public final class Gfx {
 		this.border(rect.x(), rect.y(), rect.w(), rect.h(), radius, 1, color);
 	}
 
+	/**
+	 * Paints the four corners outside a rounded rectangle in {@code color}: drawn over a picture
+	 * on a background of that colour it rounds the picture's corners.
+	 */
+	public void cornerMask(float x, float y, float w, float h, float radius, int color) {
+		if ((color >>> 24) == 0) {
+			return;
+		}
+		int x0 = r(x);
+		int y0 = r(y);
+		int x1 = r(x + w);
+		int y1 = r(y + h);
+		int rad = Math.clamp(r(radius), 0, Math.min(Math.min(x1 - x0, y1 - y0) / 2, MAX_R));
+		this.corner(x0, y0, rad, 12, color);
+		this.corner(x1 - rad, y0, rad, 13, color);
+		this.corner(x0, y1 - rad, rad, 14, color);
+		this.corner(x1 - rad, y1 - rad, rad, 15, color);
+	}
+
+	/** Draws a whole texture of {@code texW} x {@code texH} pixels scaled into the rectangle. */
+	public void image(Identifier texture, float x, float y, float w, float h, int texW, int texH, int color) {
+		int x0 = r(x);
+		int y0 = r(y);
+		int iw = r(x + w) - x0;
+		int ih = r(y + h) - y0;
+		if (iw > 0 && ih > 0 && (color >>> 24) != 0) {
+			this.g.blit(GuiPipeline.TEXTURED, texture, x0, y0, 0.0F, 0.0F, iw, ih, texW, texH, texW, texH, color);
+		}
+	}
+
 	private void corner(int x, int y, int radius, int row, int color) {
 		if (radius <= 0) {
 			return;
@@ -371,6 +406,35 @@ public final class Gfx {
 		int ix = r(x + (size - s) / 2.0F);
 		int iy = r(y + (size - s) / 2.0F);
 		this.g.blit(GuiPipeline.TEXTURED, Icons.LOGO, ix, iy, Icons.LOGO_OFFSETS[idx], 0.0F, s, s, Icons.LOGO_WIDTH, Icons.LOGO_HEIGHT, color);
+	}
+
+	/**
+	 * Whether item stacks can be made. Item components are only bound once a world's data was loaded, so on the title
+	 * screen (hub opened from Mod Menu) {@code new ItemStack} would crash. Once bound they stay bound.
+	 */
+	public static boolean itemsReady() {
+		if (!itemsReady) {
+			long now = System.nanoTime();
+			if (itemsChecked == 0L || now - itemsChecked >= 500_000_000L) {
+				itemsChecked = now;
+				try {
+					Items.STONE.components();
+					itemsReady = true;
+				} catch (NullPointerException e) {
+					// not bound yet
+				}
+			}
+		}
+		return itemsReady;
+	}
+
+	/** Draws an item, or its stand-in icon (tinted with {@code color}) while items cannot be drawn yet. */
+	public void item(Item item, float x, float y, float size, int color) {
+		if (itemsReady()) {
+			this.item(new ItemStack(item), x, y, size);
+		} else {
+			this.iconC(ItemGlyphs.of(item), x + size / 2.0F, y + size / 2.0F, Math.round(size * 0.8F), color);
+		}
 	}
 
 	/** Draws an item at a pixel position; items are 16 GUI px, so the size follows the GUI scale. */

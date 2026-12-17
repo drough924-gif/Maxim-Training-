@@ -11,7 +11,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": ["maxim.training.MaximTraining"],
-		"client": ["maxim.training.client.MaximTrainingClient"]
+		"client": ["maxim.training.client.MaximTrainingClient"],
+		"modmenu": ["maxim.training.client.compat.ModMenuCompat"]
 	},
 	"mixins": [
 		{
@@ -24,5 +25,8 @@
 		"minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
 	}
 }

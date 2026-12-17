@@ -354,7 +354,7 @@ public abstract class AimSession extends Session {
 		float fy = g.height / 2.0F + g.dpf(54);
 		this.floaters.removeIf(f -> (now - f.at) / (float) MS > FLOATER_MS);
 		for (Floater f : this.floaters) {
-			TrainingHud.floater(g, f.text, Fonts.BODY_B, g.width / 2.0F, fy, f.color, (now - f.at) / (float) MS, FLOATER_MS);
+			TrainingHud.floater(g, f.text, Fonts.H3, g.width / 2.0F, fy, f.color, (now - f.at) / (float) MS, FLOATER_MS);
 		}
 	}
 

@@ -8,7 +8,9 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import maxim.training.MaximTraining;
 import net.fabricmc.loader.api.FabricLoader;
@@ -44,11 +46,12 @@ public final class ModConfig {
 	public String hotbarKit = "crystal";
 
 	// --- aim lab ---
+	public String aimMode = "gridshot";
 	public int aimDifficulty = 2;
 	/** Index into the duration options. */
 	public int aimDuration = 1;
+	/** Bots at the start of bot tracking (more can be added during the session). */
 	public int trackerBots = 1;
-	public int trackerDifficulty = 2;
 
 	// --- fights & drills ---
 	public String sector = "sword";
@@ -62,6 +65,17 @@ public final class ModConfig {
 	/** Sensitivity before the last sens finder change (Minecraft option value 0..1), or -1. */
 	public double sensBackup = -1.0;
 	public double sensRecommended = -1.0;
+
+	// --- knowledge ---
+	/** Technique ids that were opened at least once. */
+	public List<String> readTechniques = new ArrayList<>();
+	/** 0 all levels, 1 beginner, 2 advanced, 3 pro. */
+	public int techniqueLevel = 0;
+	/** Video ids that were opened at least once. */
+	public List<String> watchedVideos = new ArrayList<>();
+	/** Topic filter of the video page, "" for all. */
+	public String videoTopic = "";
+	public boolean videoThumbnails = true;
 
 	// --- fps ---
 	/** Video options before the first FPS preset, null when nothing was changed. */
@@ -106,11 +120,13 @@ public final class ModConfig {
 		this.aimDifficulty = Math.clamp(this.aimDifficulty, 0, 5);
 		this.aimDuration = Math.clamp(this.aimDuration, 0, 2);
 		this.trackerBots = Math.clamp(this.trackerBots, 1, 5);
-		this.trackerDifficulty = Math.clamp(this.trackerDifficulty, 0, 5);
 		this.fightDifficulty = Math.clamp(this.fightDifficulty, 0, 5);
 		this.fightCount = Math.clamp(this.fightCount, 1, 4);
 		this.drillDifficulty = Math.clamp(this.drillDifficulty, 0, 5);
 		this.bowTargets = Math.clamp(this.bowTargets, 1, 3);
+		if (this.aimMode == null) {
+			this.aimMode = "gridshot";
+		}
 		if (this.sector == null) {
 			this.sector = "sword";
 		}
@@ -120,6 +136,16 @@ public final class ModConfig {
 		if (this.fpsPreset == null) {
 			this.fpsPreset = "";
 		}
+		if (this.readTechniques == null) {
+			this.readTechniques = new ArrayList<>();
+		}
+		if (this.watchedVideos == null) {
+			this.watchedVideos = new ArrayList<>();
+		}
+		if (this.videoTopic == null) {
+			this.videoTopic = "";
+		}
+		this.techniqueLevel = Math.clamp(this.techniqueLevel, 0, 3);
 	}
 
 	public void save() {
@@ -132,6 +158,13 @@ public final class ModConfig {
 			Files.move(tmp, FILE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
 		} catch (IOException e) {
 			MaximTraining.LOGGER.warn("Konfiguration konnte nicht gespeichert werden", e);
+		}
+	}
+
+	/** Remembers a video or technique as seen (no duplicates). */
+	public static void mark(List<String> list, String id) {
+		if (!list.contains(id)) {
+			list.add(id);
 		}
 	}
 

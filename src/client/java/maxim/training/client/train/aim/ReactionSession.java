@@ -215,8 +215,17 @@ public class ReactionSession extends AimSession {
 
 	@Override
 	protected @Nullable Result result() {
-		if (this.times.isEmpty()) {
+		if (this.done() == 0 && this.early == 0) {
 			return null;
+		}
+		List<TrainingResult.Stat> stats = new ArrayList<>();
+		if (this.times.isEmpty()) {
+			// every round missed or started too early: still show what happened
+			stats.add(stat("\u00d8 Reaktion", "\u2013"));
+			stats.add(stat("Schnellste", "\u2013"));
+			stats.add(stat("Fehlstarts", String.valueOf(this.early)));
+			stats.add(stat("Verpasst", String.valueOf(this.missed)));
+			return new Result(0, false, stats, null);
 		}
 		int avg = this.average();
 		int best = Integer.MAX_VALUE;
@@ -230,7 +239,6 @@ public class ReactionSession extends AimSession {
 		int spread = (int) Math.round(Math.sqrt(sq / this.times.size()));
 		int score = Math.max(0, Math.round(100.0F * Anim.clamp01((450.0F - avg) / 270.0F)) - 5 * this.early - 5 * this.missed);
 		boolean success = avg <= this.difficulty.lerp(380.0F, 220.0F) && this.early <= Math.max(1, this.total / 5);
-		List<TrainingResult.Stat> stats = new ArrayList<>();
 		stats.add(stat("\u00d8 Reaktion", avg + " ms"));
 		stats.add(stat("Schnellste", best + " ms"));
 		stats.add(stat("Langsamste", worst + " ms"));

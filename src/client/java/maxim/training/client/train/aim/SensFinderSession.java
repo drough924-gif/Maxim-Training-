@@ -87,7 +87,7 @@ public class SensFinderSession extends FlickSession {
 	}
 
 	/** Minecraft shows the sensitivity as percent, 0.5 is "100%". */
-	static String percent(double value) {
+	public static String percent(double value) {
 		return Math.round(value * 200.0) + " %";
 	}
 

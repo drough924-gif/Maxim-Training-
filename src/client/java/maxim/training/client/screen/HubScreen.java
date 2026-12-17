@@ -23,6 +23,7 @@ import maxim.training.client.ui.Rect;
 import maxim.training.client.ui.Theme;
 import maxim.training.client.ui.Ui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -44,9 +45,18 @@ public class HubScreen extends UiScreen {
 	private long dialogAt;
 	private final List<Toast> toasts = new ArrayList<>();
 	private boolean closing;
+	/** Screen to go back to (the mod list when opened from Mod Menu), null when opened in game. */
+	private @Nullable Screen parent;
 
 	public HubScreen() {
 		this(lastTab);
+	}
+
+	/** Opened from another screen, for example Mod Menu's mod list: closing goes back there. */
+	public static HubScreen from(@Nullable Screen parent) {
+		HubScreen screen = new HubScreen();
+		screen.parent = parent;
+		return screen;
 	}
 
 	public HubScreen(String tab) {
@@ -137,7 +147,12 @@ public class HubScreen extends UiScreen {
 	@Override
 	public void onClose() {
 		ModConfig.get().save();
-		super.onClose();
+		if (this.parent != null && !this.closing) {
+			this.minecraft.gui.setScreen(this.parent);
+		} else {
+			// starting a training always goes straight back into the game
+			super.onClose();
+		}
 	}
 
 	@Override

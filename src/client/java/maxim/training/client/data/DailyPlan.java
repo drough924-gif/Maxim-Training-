@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import maxim.training.client.config.Stats;
+import maxim.training.client.train.aim.AimMode;
 import maxim.training.client.ui.Theme;
 
 /** Three training tasks per day, picked by date. */
@@ -20,17 +21,22 @@ public final class DailyPlan {
 		}
 	}
 
+	private static Task aim(AimMode mode, String detail) {
+		return new Task("aim." + mode.id, mode.label, detail, mode.icon, mode.color, "aim", false);
+	}
+
 	private static final Task[] AIM = {
-		new Task("aim.gridshot", "Gridshot", "60 Sekunden Ziele abschießen", "target", Theme.VIOLET, "aim", false),
-		new Task("aim.tracking", "Tracking", "Fadenkreuz auf dem Ziel halten", "locate", Theme.SKY, "aim", false),
-		new Task("aim.flick", "Flick-Shots", "Schnelle, präzise Zielwechsel", "zap", Theme.PINK, "aim", false),
-		new Task("aim.bots", "Bot-Tracking", "Strafende Bots mit dem Crosshair verfolgen", "bot", Theme.CYAN, "aim", false),
-		new Task("aim.micro", "Microshots", "Kleine Ziele, saubere Präzision", "dot", 0xFFA78BFA, "aim", false),
+		aim(AimMode.GRIDSHOT, "60 Sekunden Ziele abschießen"),
+		aim(AimMode.TRACKING, "Fadenkreuz auf dem Ziel halten"),
+		aim(AimMode.FLICK, "Schnelle, präzise Zielwechsel"),
+		aim(AimMode.BOTS, "Laufende Bots im Fadenkreuz halten"),
+		aim(AimMode.MICRO, "Kleine Ziele, saubere Präzision"),
+		aim(AimMode.PLACEMENT, "Fadenkreuz immer auf Kopfhöhe"),
 	};
 	private static final Task[] SKILL = {
 		new Task("hotbar", "Hotbar-Trainer", "Slots blind und blitzschnell treffen", "keyboard", Theme.WARN, "hotbar", false),
-		new Task("aim.reaction", "Reaktionstest", "Wie schnell reagierst du?", "timer", Theme.SUCCESS, "aim", false),
-		new Task("aim.cps", "CPS-Test", "Klickrhythmus und Konstanz", "click", 0xFF22D3EE, "aim", false),
+		aim(AimMode.REACTION, "Wie schnell reagierst du?"),
+		aim(AimMode.CPS, "Klickrhythmus und Konstanz"),
 	};
 	private static final Task[] FIGHT = {
 		new Task("drill.fight", "Bot-Kampf", "1v1 gegen einen Bot in deinem Sektor", "swords", Theme.DANGER, "sectors", true),

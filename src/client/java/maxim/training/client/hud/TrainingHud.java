@@ -101,6 +101,36 @@ public final class TrainingHud {
 		return g.text(action, Fonts.SMALL, k.right() + g.dpf(7), cy, Theme.TEXT_2);
 	}
 
+	private static float hintWidth(Gfx g, String key, String action) {
+		return Math.max(g.dpf(20), g.width(key, Fonts.TINY) + g.dpf(10)) + g.dpf(7) + g.width(action, Fonts.SMALL);
+	}
+
+	/**
+	 * Key hints in one dark pill centered at {@code cx}, readable on any background. Takes pairs
+	 * of key and action.
+	 */
+	public static void hintPill(Gfx g, float cx, float cy, String... keysAndActions) {
+		float gap = g.dpf(16);
+		float w = 0.0F;
+		for (int i = 0; i + 1 < keysAndActions.length; i += 2) {
+			w += hintWidth(g, keysAndActions[i], keysAndActions[i + 1]) + (i > 0 ? gap : 0.0F);
+		}
+		float pad = g.dpf(6);
+		Rect pill = new Rect(Math.round(cx - w / 2.0F - pad), Math.round(cy - g.dpf(13)), w + pad * 2.0F, g.dpf(26));
+		g.round(pill, pill.h() / 2.0F, 0xB40B0D14);
+		g.border(pill, pill.h() / 2.0F, 0x1AFFFFFF);
+		float x = pill.x() + pad;
+		for (int i = 0; i + 1 < keysAndActions.length; i += 2) {
+			hint(g, x, cy, keysAndActions[i], keysAndActions[i + 1]);
+			x += hintWidth(g, keysAndActions[i], keysAndActions[i + 1]) + gap;
+		}
+	}
+
+	/** Pixel y just above the vanilla hotbar, health and armor rows (the armor row starts 49 GUI pixels up). */
+	public static float aboveVanillaHud(Gfx g) {
+		return g.height - 52.0F * g.guiScale;
+	}
+
 	/**
 	 * Status card of a client session at the top center: title, level, counter, a second line
 	 * with live numbers and a progress line.
@@ -121,9 +151,7 @@ public final class TrainingHud {
 		if (pw >= 1.0F) {
 			g.round(bar.x(), bar.y(), Math.max(pw, bar.h()), bar.h(), bar.h() / 2.0F, difficulty.color);
 		}
-		String key = MaximTrainingClient.stopKey.getTranslatedKeyMessage().getString();
-		float hw = g.dpf(30) + g.width(key, Fonts.TINY) + g.width("Beenden", Fonts.SMALL);
-		hint(g, Math.round(r.cx() - hw / 2.0F), r.bottom() + g.dpf(16), key, "Beenden");
+		hintPill(g, r.cx(), r.bottom() + g.dpf(20), MaximTrainingClient.stopKey.getTranslatedKeyMessage().getString(), "Beenden");
 	}
 
 	/** "3, 2, 1" countdown in the middle of the screen. */
@@ -177,6 +205,8 @@ public final class TrainingHud {
 		float rise = Anim.easeOutCubic(t) * g.dpf(26);
 		float alpha = t < 0.6F ? 1.0F : 1.0F - (t - 0.6F) / 0.4F;
 		float pop = Anim.clamp01(ageMs / 90.0F);
+		float shadow = Math.max(1.0F, g.dpf(1.5F));
+		g.textCenter(text, style, cx + shadow, cy - rise + shadow, Theme.fade(0xC0000000, alpha * pop));
 		g.textCenter(text, style, cx, cy - rise, Theme.fade(color, alpha * pop));
 	}
 }

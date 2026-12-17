@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Focus drills of the sectors against a target bot:
- * combo (W-tap trainer), crystal, cart, mace, pot and uhc (rod + bow).
+ * combo (W-tap trainer), strafe (the dummy dodges), crystal, cart, mace, pot and uhc (rod + bow).
  */
 public class SectorDrill extends Drill {
 	private final String mode;
@@ -82,6 +82,7 @@ public class SectorDrill extends Drill {
 			case "mace" -> "Mace-Smash";
 			case "pot" -> "Pot-Management";
 			case "uhc" -> "Rod & Bogen";
+			case "strafe" -> "Strafe-Drill";
 			default -> "W-Tap Combo";
 		};
 	}
@@ -106,7 +107,7 @@ public class SectorDrill extends Drill {
 	protected void setup() {
 		this.duration = switch (this.mode) {
 			case "pot" -> 45 * 20;
-			case "combo" -> 30 * 20;
+			case "combo", "strafe" -> 30 * 20;
 			default -> 40 * 20;
 		};
 		this.timeLeft = this.duration;
@@ -114,7 +115,7 @@ public class SectorDrill extends Drill {
 		this.arena = Arena.build(this.blocks, center, 11, FightDrill.accentBlock(this.sector()));
 		this.blocks.track(this.arena.bounds());
 		Kits.givePlayer(this.player, this.sector());
-		if (this.mode.equals("combo")) {
+		if (this.swordOnly()) {
 			// pure sword: nothing else in the way
 			this.player.getInventory().clearContent();
 			this.player.getInventory().setItem(0, new ItemStack(Items.DIAMOND_SWORD));
@@ -125,7 +126,8 @@ public class SectorDrill extends Drill {
 		if (bot != null) {
 			Vec3 pos = net.minecraft.world.phys.Vec3.atBottomCenterOf(center).add(0, 1, 0);
 			bot.snapTo(pos.x, pos.y, pos.z, 0.0F, 0.0F);
-			boolean moving = this.mode.equals("uhc") || (this.mode.equals("combo") && this.difficulty.ordinal() >= Difficulty.HARD.ordinal());
+			boolean moving = this.mode.equals("uhc") || this.mode.equals("strafe")
+				|| (this.mode.equals("combo") && this.difficulty.ordinal() >= Difficulty.HARD.ordinal());
 			bot.configure(moving ? TrainingBot.Behavior.MOVING_TARGET : TrainingBot.Behavior.STATIC_DUMMY, this.difficulty);
 			bot.setAnchor(pos);
 			bot.setTarget(this.player);
@@ -133,7 +135,7 @@ public class SectorDrill extends Drill {
 			bot.setSkin(this.level.getRandom().nextInt(18));
 			bot.setCustomName(Component.literal("Trainings-Dummy").withColor(this.sector().color));
 			bot.setCustomNameVisible(true);
-			if (!this.mode.equals("combo")) {
+			if (!this.swordOnly()) {
 				Kits.equipBot(bot, this.level, this.sector(), Difficulty.BEGINNER);
 				bot.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
 			}
@@ -149,9 +151,15 @@ public class SectorDrill extends Drill {
 			case "mace" -> "Windkugel unter dich \u2192 Smash von oben";
 			case "pot" -> "Du verlierst Leben: Heiltränke direkt unter dich werfen";
 			case "uhc" -> "Angel zum Unterbrechen, Bogen auf Distanz";
+			case "strafe" -> "Der Dummy weicht aus: bleib dran und triff trotzdem";
 			default -> "Nach jedem Treffer W kurz loslassen \u2192 Sprint-Treffer";
 		};
 		this.title("\u00a7f" + this.title(), "\u00a77" + hint, 5, 60, 10);
+	}
+
+	/** Combo and strafe drills: only a sword, W-tap feedback on every hit. */
+	private boolean swordOnly() {
+		return this.mode.equals("combo") || this.mode.equals("strafe");
 	}
 
 	@Override
@@ -223,7 +231,7 @@ public class SectorDrill extends Drill {
 		this.damage += amount;
 		this.bestHit = Math.max(this.bestHit, amount);
 		switch (this.mode) {
-			case "combo" -> {
+			case "combo", "strafe" -> {
 				if (source.getDirectEntity() != this.player) {
 					return;
 				}

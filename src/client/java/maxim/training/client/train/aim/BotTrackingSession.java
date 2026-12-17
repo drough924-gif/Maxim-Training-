@@ -3,7 +3,6 @@ package maxim.training.client.train.aim;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import maxim.training.client.MaximTrainingClient;
 import maxim.training.client.config.ModConfig;
@@ -50,16 +49,15 @@ public class BotTrackingSession extends AimSession {
 	private @Nullable ClientTrainingBot tracked;
 	private int mostBots;
 
+	private final TimeShare share;
 	private long lastFrame;
-	private long onNanos;
-	private long totalNanos;
-	private long currentRun;
-	private long bestRun;
 
 	/** {@code seconds} 0 trains until the player stops. */
 	public BotTrackingSession(Difficulty difficulty, int optionIndex, int seconds) {
 		super(AimMode.BOTS, difficulty, optionIndex, seconds);
 		this.durationMs = seconds * 1000L;
+		// endless rounds get one chart bar per 5 seconds
+		this.share = new TimeShare(seconds == 0 ? 5000L : this.durationMs / 10);
 	}
 
 	@Override
@@ -216,16 +214,8 @@ public class BotTrackingSession extends AimSession {
 			}
 			this.tracked = hit;
 		}
-		if (this.bots.isEmpty()) {
-			return;
-		}
-		this.totalNanos += dt;
-		if (hit != null) {
-			this.onNanos += dt;
-			this.currentRun += dt;
-			this.bestRun = Math.max(this.bestRun, this.currentRun);
-		} else {
-			this.currentRun = 0;
+		if (!this.bots.isEmpty()) {
+			this.share.add(this.liveMs(now), dt, hit != null);
 		}
 	}
 
@@ -283,17 +273,13 @@ public class BotTrackingSession extends AimSession {
 	// ------------------------------------------------------------------ hud
 
 	/** Short key name, arrows for the default keys. */
-	static String keyLabel(KeyMapping mapping) {
+	public static String keyLabel(KeyMapping mapping) {
 		String name = mapping.saveString();
 		return switch (name) {
 			case "key.keyboard.up" -> "\u2191";
 			case "key.keyboard.down" -> "\u2193";
 			default -> mapping.getTranslatedKeyMessage().getString();
 		};
-	}
-
-	private int percent() {
-		return this.totalNanos == 0 ? 0 : Math.round(100.0F * this.onNanos / this.totalNanos);
 	}
 
 	@Override
@@ -305,10 +291,10 @@ public class BotTrackingSession extends AimSession {
 	@Override
 	protected String line() {
 		String bots = this.bots.size() == 1 ? "1 Bot" : this.bots.size() + " Bots";
-		if (this.totalNanos == 0) {
+		if (this.share.isEmpty()) {
 			return bots + "   \u00b7   Fadenkreuz auf den Bots halten";
 		}
-		return "Auf den Bots " + this.percent() + " %   \u00b7   " + bots + "   \u00b7   Serie " + String.format(Locale.GERMANY, "%.1f s", this.currentRun / 1e9);
+		return "Auf den Bots " + this.share.percent() + " %   \u00b7   " + bots + "   \u00b7   Serie " + this.share.currentRun();
 	}
 
 	@Override
@@ -321,14 +307,10 @@ public class BotTrackingSession extends AimSession {
 		if (!this.live) {
 			return;
 		}
-		// key hints above the hotbar
+		// key hints just above the hotbar, hearts and XP bar
 		String add = keyLabel(MaximTrainingClient.botAdd);
 		String remove = keyLabel(MaximTrainingClient.botRemove);
-		float cy = g.height - g.dpf(92);
-		float w = g.dpf(56) + g.width(add, Fonts.TINY) + g.width(remove, Fonts.TINY) + g.width("Bot dazu", Fonts.SMALL) + g.width("Bot weg", Fonts.SMALL);
-		float x = Math.round(g.width / 2.0F - w / 2.0F);
-		x = TrainingHud.hint(g, x, cy, add, "Bot dazu");
-		TrainingHud.hint(g, x + g.dpf(18), cy, remove, "Bot weg");
+		TrainingHud.hintPill(g, g.width / 2.0F, TrainingHud.aboveVanillaHud(g) - g.dpf(16), add, "Bot dazu", remove, "Bot weg");
 		if (this.bots.isEmpty()) {
 			String text = "Keine Bots \u2013 dr\u00fccke " + add;
 			float tw = g.width(text, Fonts.BODY_B) + g.dpf(36);
@@ -342,23 +324,25 @@ public class BotTrackingSession extends AimSession {
 
 	@Override
 	protected @Nullable Result result() {
-		if (this.totalNanos < 2000L * MS) {
+		if (this.share.totalNanos() < 2000L * MS) {
 			return null;
 		}
-		int pct = this.percent();
+		int pct = this.share.percent();
 		int score = Math.clamp(Math.round(pct * 1.1F), 0, 100);
 		boolean success = pct >= Math.round(this.difficulty.lerp(40.0F, 60.0F));
 		List<TrainingResult.Stat> stats = new ArrayList<>();
 		stats.add(stat("Auf den Bots", pct + " %"));
-		stats.add(stat("Zeit drauf", String.format(Locale.GERMANY, "%.1f s", this.onNanos / 1e9)));
-		stats.add(stat("Längste Serie", String.format(Locale.GERMANY, "%.1f s", this.bestRun / 1e9)));
+		stats.add(stat("Zeit drauf", this.share.onTime()));
+		stats.add(stat("Längste Serie", this.share.bestRun()));
 		stats.add(stat("Bots (max.)", String.valueOf(this.mostBots)));
 		if (this.shots > 0) {
 			stats.add(stat("Klick-Treffer", this.hits + " / " + this.shots));
 			stats.add(stat("Beste Hit-Serie", String.valueOf(this.bestStreak)));
 		} else {
-			stats.add(stat("Dauer", clock(this.totalNanos / MS)));
+			// timed rounds always ran their full length, endless ones as long as the player kept going
+			long ms = this.durationMs > 0 ? this.durationMs : this.liveMs(System.nanoTime()) / 1000L * 1000L;
+			stats.add(stat("Dauer", clock(ms)));
 		}
-		return new Result(score, success, stats, null);
+		return new Result(score, success, stats, this.share.chart("AUF DEN BOTS IM VERLAUF"));
 	}
 }

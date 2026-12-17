@@ -2,7 +2,6 @@ package maxim.training.client.train.aim;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import maxim.training.client.screen.TrainingResult;
 import maxim.training.core.Difficulty;
 import maxim.training.entity.AimTargetEntity;
@@ -30,11 +29,8 @@ public class TrackingSession extends AimSession {
 	private long nextTurnMs;
 	private float wave;
 
+	private final TimeShare share;
 	private long lastFrame;
-	private long onNanos;
-	private long totalNanos;
-	private long currentRun;
-	private long bestRun;
 	private boolean onTarget;
 
 	public TrackingSession(Difficulty difficulty, int optionIndex, int seconds) {
@@ -45,6 +41,7 @@ public class TrackingSession extends AimSession {
 		this.speed = difficulty.lerp(14.0F, 36.0F);
 		this.holdMin = Math.round(difficulty.lerp(900.0F, 300.0F));
 		this.holdMax = Math.round(difficulty.lerp(2000.0F, 1100.0F));
+		this.share = new TimeShare(this.durationMs / 10);
 	}
 
 	@Override
@@ -97,23 +94,12 @@ public class TrackingSession extends AimSession {
 		}
 		Vec3 origin = player.getEyePosition(partialTick);
 		this.onTarget = raySphere(origin, this.view(), this.target.getPosition(partialTick), this.target.radius) >= 0.0;
-		this.totalNanos += dt;
-		if (this.onTarget) {
-			this.onNanos += dt;
-			this.currentRun += dt;
-			this.bestRun = Math.max(this.bestRun, this.currentRun);
-		} else {
-			this.currentRun = 0;
-		}
+		this.share.add(this.liveMs(now), dt, this.onTarget);
 	}
 
 	@Override
 	protected void resumed(long pausedNanos) {
 		this.lastFrame += pausedNanos;
-	}
-
-	private int percent() {
-		return this.totalNanos == 0 ? 0 : Math.round(100.0F * this.onNanos / this.totalNanos);
 	}
 
 	@Override
@@ -123,10 +109,10 @@ public class TrackingSession extends AimSession {
 
 	@Override
 	protected String line() {
-		if (this.totalNanos == 0) {
+		if (this.share.isEmpty()) {
 			return "Halte das Fadenkreuz auf dem Ziel";
 		}
-		return "Auf dem Ziel " + this.percent() + " %   \u00b7   Serie " + String.format(Locale.GERMANY, "%.1f s", this.currentRun / 1e9);
+		return "Auf dem Ziel " + this.share.percent() + " %   \u00b7   Serie " + this.share.currentRun();
 	}
 
 	@Override
@@ -136,17 +122,17 @@ public class TrackingSession extends AimSession {
 
 	@Override
 	protected @Nullable Result result() {
-		if (this.totalNanos == 0) {
+		if (this.share.isEmpty()) {
 			return null;
 		}
-		int pct = this.percent();
+		int pct = this.share.percent();
 		int score = Math.clamp(Math.round(pct * 1.1F), 0, 100);
 		boolean success = pct >= Math.round(this.difficulty.lerp(45.0F, 65.0F));
 		List<TrainingResult.Stat> stats = new ArrayList<>();
 		stats.add(stat("Auf dem Ziel", pct + " %"));
-		stats.add(stat("Zeit drauf", String.format(Locale.GERMANY, "%.1f s", this.onNanos / 1e9)));
-		stats.add(stat("Längste Serie", String.format(Locale.GERMANY, "%.1f s", this.bestRun / 1e9)));
+		stats.add(stat("Zeit drauf", this.share.onTime()));
+		stats.add(stat("Längste Serie", this.share.bestRun()));
 		stats.add(stat("Dauer", this.durationMs / 1000 + " s"));
-		return new Result(score, success, stats, null);
+		return new Result(score, success, stats, this.share.chart("AUF DEM ZIEL IM VERLAUF"));
 	}
 }
