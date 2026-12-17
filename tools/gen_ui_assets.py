@@ -52,6 +52,12 @@ ICONS = {
     "locate": "locate-fixed", "award": "award", "dumbbell": "dumbbell", "layers": "layers",
     "power": "power", "infinity": "infinity", "volume": "volume-2", "plus": "plus", "minus": "minus",
     "trash": "trash-2", "refresh": "refresh-cw", "lock": "lock",
+    # network, music, rating, replay, client
+    "wifi": "wifi", "wifi_off": "wifi-off", "server": "server", "signal": "signal", "globe": "globe",
+    "router": "router", "download": "download", "music": "music", "next": "skip-forward",
+    "prev": "skip-back", "radar": "radar", "film": "clapperboard", "tag": "tag", "shirt": "shirt",
+    "pen": "pen-line", "history": "history", "food": "drumstick", "bomb": "bomb", "sun": "sun",
+    "palette": "palette", "text": "type",
 }
 
 
@@ -149,11 +155,13 @@ def white_icon_svg(raw, stroke):
     return svg
 
 
-def gen_icons(out, lucide_dir):
+def gen_icons(out, lucide_dir, only=None):
     os.makedirs(os.path.join(out, "icons"), exist_ok=True)
     total = sum(ICON_SIZES)
     height = max(ICON_SIZES)
     for key, name in ICONS.items():
+        if only and key not in only:
+            continue
         with open(os.path.join(lucide_dir, name + ".svg"), encoding="utf-8") as f:
             raw = f.read()
         strip = Image.new("RGBA", (total, height), (255, 255, 255, 0))
@@ -217,7 +225,12 @@ def gen_logo(out):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--lucide", required=True, help="path to the lucide-static icons folder")
+    parser.add_argument("--only", help="comma-separated icon keys: render just these icons, nothing else")
     args = parser.parse_args()
+    if args.only:
+        gen_icons(OUT, args.lucide, set(args.only.split(",")))
+        print("Icons written to", OUT)
+        return
     os.makedirs(os.path.join(OUT, "ui"), exist_ok=True)
     gen_corners(OUT)
     gen_circles(OUT)

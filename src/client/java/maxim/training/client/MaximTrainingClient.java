@@ -3,6 +3,7 @@ package maxim.training.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import maxim.training.MaximTraining;
 import maxim.training.client.data.FpsMeter;
+import maxim.training.client.data.NetMeter;
 import maxim.training.client.entity.AimTargetRenderer;
 import maxim.training.client.entity.ClientTrainingBot;
 import maxim.training.client.hud.TrainingHud;
@@ -89,6 +90,7 @@ public final class MaximTrainingClient implements ClientModInitializer {
 		Sessions.tick();
 		DrillState.tick();
 		FpsMeter.tick();
+		NetMeter.tick();
 	}
 
 	/** Ends the client session and the server drill, if any. */
