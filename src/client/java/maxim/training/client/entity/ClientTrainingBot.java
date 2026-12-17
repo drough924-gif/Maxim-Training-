@@ -16,6 +16,7 @@ public class ClientTrainingBot extends TrainingBot implements ClientAvatarEntity
 	private final ClientAvatarState avatarState = new ClientAvatarState();
 	private int skinIndex = -1;
 	private PlayerSkin skin = DefaultPlayerSkin.getDefaultSkin();
+	private int outlineColor = 0xFFFFFF;
 
 	public ClientTrainingBot(EntityType<? extends TrainingBot> type, Level level) {
 		super(type, level);
@@ -25,6 +26,19 @@ public class ClientTrainingBot extends TrainingBot implements ClientAvatarEntity
 	public void tick() {
 		super.tick();
 		this.avatarState.tick(this.position(), this.getDeltaMovement());
+	}
+
+	/** Client-side glow outline (the vanilla glowing tag only works through the server). */
+	public void setOutline(boolean on, int rgb) {
+		this.outlineColor = rgb & 0xFFFFFF;
+		if (this.isCurrentlyGlowing() != on) {
+			this.setSharedFlag(FLAG_GLOWING, on);
+		}
+	}
+
+	@Override
+	public int getTeamColor() {
+		return this.isCurrentlyGlowing() ? this.outlineColor : super.getTeamColor();
 	}
 
 	@Override

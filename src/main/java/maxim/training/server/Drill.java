@@ -90,7 +90,9 @@ public abstract class Drill implements BotListener {
 
 	protected void preparePlayer() {
 		this.player.stopUsingItem();
-		this.player.closeContainer();
+		if (this.player.containerMenu != this.player.inventoryMenu) {
+			this.player.closeContainer();
+		}
 		this.player.getInventory().clearContent();
 		this.player.removeAllEffects();
 		this.player.setGameMode(GameType.SURVIVAL);

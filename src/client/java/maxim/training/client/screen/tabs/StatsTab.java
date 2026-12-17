@@ -1,13 +1,13 @@
 package maxim.training.client.screen.tabs;
 
-import maxim.training.client.screen.Tab;
-import maxim.training.core.Difficulty;
 import maxim.training.client.config.Stats;
+import maxim.training.client.screen.Tab;
 import maxim.training.client.ui.Fonts;
 import maxim.training.client.ui.Gfx;
 import maxim.training.client.ui.Rect;
 import maxim.training.client.ui.Theme;
 import maxim.training.client.ui.Ui;
+import maxim.training.core.Difficulty;
 
 public class StatsTab extends Tab {
 	public StatsTab() {

@@ -1,13 +1,16 @@
 package maxim.training.client.hud;
 
+import com.mojang.blaze3d.platform.Window;
 import maxim.training.client.DrillState;
 import maxim.training.client.MaximTrainingClient;
 import maxim.training.client.config.ModConfig;
 import maxim.training.client.train.Sessions;
+import maxim.training.client.ui.Anim;
 import maxim.training.client.ui.Fonts;
 import maxim.training.client.ui.Gfx;
 import maxim.training.client.ui.Rect;
 import maxim.training.client.ui.Theme;
+import maxim.training.core.Difficulty;
 import maxim.training.net.DrillHudPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -96,5 +99,84 @@ public final class TrainingHud {
 		g.border(k, g.dpf(5), 0x30FFFFFF);
 		g.textCenter(key, Fonts.TINY, k.cx(), k.cy(), Theme.TEXT);
 		return g.text(action, Fonts.SMALL, k.right() + g.dpf(7), cy, Theme.TEXT_2);
+	}
+
+	/**
+	 * Status card of a client session at the top center: title, level, counter, a second line
+	 * with live numbers and a progress line.
+	 */
+	public static void sessionBar(Gfx g, String title, Difficulty difficulty, String counter, String line, float progress) {
+		float w = g.dpf(360);
+		float h = g.dpf(62);
+		Rect r = new Rect(Math.round((g.width - w) / 2.0F), g.dpf(14), w, h);
+		card(g, r, difficulty.color);
+		float x = r.x() + g.dpf(18);
+		float end = g.text(title, Fonts.BODY_B, x, r.y() + g.dpf(20), Theme.TEXT);
+		g.text(difficulty.label.toUpperCase(), Fonts.TINY, end + g.dpf(9), r.y() + g.dpf(20), difficulty.color);
+		g.textRight(counter, Fonts.BODY_B, r.right() - g.dpf(18), r.y() + g.dpf(20), Theme.TEXT);
+		g.text(g.ellipsize(line, Fonts.SMALL, w - g.dpf(36)), Fonts.SMALL, x, r.y() + g.dpf(39), Theme.TEXT_2);
+		Rect bar = new Rect(x, r.bottom() - g.dpf(10), w - g.dpf(36), g.dpf(3));
+		g.round(bar, bar.h() / 2.0F, 0x30FFFFFF);
+		float pw = bar.w() * Math.clamp(progress, 0.0F, 1.0F);
+		if (pw >= 1.0F) {
+			g.round(bar.x(), bar.y(), Math.max(pw, bar.h()), bar.h(), bar.h() / 2.0F, difficulty.color);
+		}
+		String key = MaximTrainingClient.stopKey.getTranslatedKeyMessage().getString();
+		float hw = g.dpf(30) + g.width(key, Fonts.TINY) + g.width("Beenden", Fonts.SMALL);
+		hint(g, Math.round(r.cx() - hw / 2.0F), r.bottom() + g.dpf(16), key, "Beenden");
+	}
+
+	/** "3, 2, 1" countdown in the middle of the screen. */
+	public static void countdown(Gfx g, long elapsedMs, long stepMs, int from, String caption, int accent) {
+		int n = from - (int) (elapsedMs / stepMs);
+		if (n < 1) {
+			return;
+		}
+		float t = (elapsedMs % stepMs) / (float) stepMs;
+		float in = Anim.easeOutCubic(Anim.clamp01(t * 4.0F));
+		float out = t > 0.8F ? 1.0F - (t - 0.8F) / 0.2F : 1.0F;
+		float alpha = in * out;
+		float cx = g.width / 2.0F;
+		float cy = g.height / 2.0F - g.dpf(120);
+		float d = g.dpf(118);
+		g.glow(cx, cy, d * 1.3F, d * 1.3F, Theme.withAlpha(accent, Math.round(60 * alpha)));
+		g.circle(cx, cy, d, Theme.withAlpha(0x0B0D14, Math.round(215 * alpha)));
+		g.arc(cx, cy, d / 2.0F - g.dpf(4), g.dpf(3), 1.0F - t, Theme.withAlpha(0xFFFFFF, Math.round(30 * alpha)), Theme.withAlpha(accent, Math.round(255 * alpha)));
+		Fonts.Style big = Fonts.DISPLAY.withSize(56);
+		g.textCenter(String.valueOf(n), big, cx, cy + g.dpf(6) * (1.0F - in), Theme.fade(Theme.TEXT, alpha));
+		g.textCenter(caption, Fonts.BODY_B, cx, cy + d / 2.0F + g.dpf(26), Theme.fade(Theme.TEXT_2, in));
+	}
+
+	/** Pixel rectangle of a vanilla hotbar slot (0..8), 20 GUI pixels around the item. */
+	public static Rect hotbarSlot(Gfx g, int slot) {
+		Window window = Minecraft.getInstance().getWindow();
+		int s = g.guiScale;
+		int center = window.getGuiScaledWidth() / 2;
+		int x = center - 90 + slot * 20;
+		int y = window.getGuiScaledHeight() - 21;
+		return new Rect(x * s, y * s, 20 * s, 20 * s);
+	}
+
+	/** Highlights a hotbar slot (hint or feedback flash). */
+	public static void highlightSlot(Gfx g, int slot, int color, float alpha) {
+		if (alpha <= 0.01F) {
+			return;
+		}
+		Rect r = hotbarSlot(g, slot).inset(-g.guiScale);
+		g.glow(r.cx(), r.cy(), r.w() * 1.1F, r.h() * 1.1F, Theme.withAlpha(color, Math.round(90 * alpha)));
+		g.round(r, g.guiScale * 3, Theme.withAlpha(color, Math.round(50 * alpha)));
+		g.border(r.x(), r.y(), r.w(), r.h(), g.guiScale * 3, 2, Theme.withAlpha(color, Math.round(230 * alpha)));
+	}
+
+	/** A floating feedback label that drifts up and fades out over {@code lifeMs}. */
+	public static void floater(Gfx g, String text, Fonts.Style style, float cx, float cy, int color, float ageMs, float lifeMs) {
+		float t = Anim.clamp01(ageMs / lifeMs);
+		if (t >= 1.0F) {
+			return;
+		}
+		float rise = Anim.easeOutCubic(t) * g.dpf(26);
+		float alpha = t < 0.6F ? 1.0F : 1.0F - (t - 0.6F) / 0.4F;
+		float pop = Anim.clamp01(ageMs / 90.0F);
+		g.textCenter(text, style, cx, cy - rise, Theme.fade(color, alpha * pop));
 	}
 }

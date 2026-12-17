@@ -7,6 +7,8 @@ import maxim.training.client.entity.ClientTrainingBot;
 import maxim.training.client.hud.TrainingHud;
 import maxim.training.client.screen.HubScreen;
 import maxim.training.client.train.Sessions;
+import maxim.training.client.train.Voice;
+import maxim.training.client.train.aim.SensFinderSession;
 import maxim.training.entity.AimTargetEntity;
 import maxim.training.entity.ModEntities;
 import maxim.training.entity.TrainingBot;
@@ -15,6 +17,7 @@ import maxim.training.net.DrillResultPayload;
 import maxim.training.net.DrillStartPayload;
 import maxim.training.net.DrillStopPayload;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -23,16 +26,18 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
 
 public final class MaximTrainingClient implements ClientModInitializer {
 	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(MaximTraining.id("main"));
 	public static KeyMapping openMenu;
 	public static KeyMapping stopKey;
+	public static KeyMapping botAdd;
+	public static KeyMapping botRemove;
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -46,6 +51,8 @@ public final class MaximTrainingClient implements ClientModInitializer {
 
 		openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.open_menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, CATEGORY));
 		stopKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.stop", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, CATEGORY));
+		botAdd = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.bot_add", InputConstants.Type.KEYBOARD, InputConstants.KEY_UP, CATEGORY));
+		botRemove = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.bot_remove", InputConstants.Type.KEYBOARD, InputConstants.KEY_DOWN, CATEGORY));
 
 		ClientTickEvents.END_CLIENT_TICK.register(MaximTrainingClient::tick);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, MaximTraining.id("training_hud"), TrainingHud::render);
@@ -60,6 +67,11 @@ public final class MaximTrainingClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			Sessions.stop(true);
 			DrillState.clear();
+		});
+		ClientLifecycleEvents.CLIENT_STARTED.register(client -> SensFinderSession.restoreAfterCrash());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+			Sessions.stop(true);
+			Voice.shutdown();
 		});
 	}
 
@@ -78,7 +90,7 @@ public final class MaximTrainingClient implements ClientModInitializer {
 
 	/** Ends the client session and the server drill, if any. */
 	public static void stopEverything() {
-		Sessions.stop(true);
+		Sessions.stopByUser();
 		if (DrillState.active() && ClientPlayNetworking.canSend(DrillStopPayload.TYPE)) {
 			ClientPlayNetworking.send(DrillStopPayload.INSTANCE);
 		}

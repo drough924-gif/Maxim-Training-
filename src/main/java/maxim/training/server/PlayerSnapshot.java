@@ -82,7 +82,10 @@ public final class PlayerSnapshot {
 		MinecraftServer server = player.level().getServer();
 		player.stopUsingItem();
 		player.containerMenu.setCarried(ItemStack.EMPTY);
-		player.closeContainer();
+		if (player.containerMenu != player.inventoryMenu) {
+			// only real containers (chests, ...) need closing; the training menu may stay open
+			player.closeContainer();
+		}
 		Inventory inventory = player.getInventory();
 		inventory.clearContent();
 		for (int i = 0; i < this.items.size() && i < inventory.getContainerSize(); i++) {

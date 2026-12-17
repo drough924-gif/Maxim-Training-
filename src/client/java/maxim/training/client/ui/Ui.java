@@ -1,5 +1,6 @@
 package maxim.training.client.ui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -9,7 +10,6 @@ import java.util.Map;
 import java.util.function.Consumer;
 import maxim.training.client.config.ModConfig;
 import net.minecraft.client.Minecraft;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
@@ -65,9 +65,9 @@ public final class Ui {
 		this.my = (float) y;
 		if (button == 1) {
 			this.mouseDown = true;
-			this.clicks.add(new float[]{(float) x, (float) y});
+			this.clicks.add(new float[]{(float) x, (float) y, 0});
 		} else if (button == 3) {
-			this.rightClicks.add(new float[]{(float) x, (float) y});
+			this.rightClicks.add(new float[]{(float) x, (float) y, 0});
 		}
 	}
 
@@ -134,9 +134,10 @@ public final class Ui {
 			this.focus = null;
 		}
 		this.focusClaimed = false;
-		// clicks that hit nothing are dropped, so they cannot fire a widget later
-		this.clicks.clear();
-		this.rightClicks.clear();
+		// a click that hit nothing gets one more frame: when the mouse jumped right before the
+		// click, the widget under it only becomes the hovered one in the next frame
+		age(this.clicks);
+		age(this.rightClicks);
 		this.pendingScroll = 0.0F;
 		this.typedChars.clear();
 		this.keys.clear();
@@ -144,6 +145,10 @@ public final class Ui {
 
 	private boolean focusClaimed;
 	private boolean frameHadClick;
+
+	private static void age(List<float[]> clicks) {
+		clicks.removeIf(c -> ++c[2] > 1);
+	}
 
 	/** Runs after everything else of the frame (dropdowns, popups). */
 	public void overlay(Consumer<Gfx> draw) {

@@ -3,6 +3,8 @@ package maxim.training.client.train;
 import com.mojang.blaze3d.platform.InputConstants;
 import maxim.training.client.ui.Gfx;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
+import net.minecraft.sounds.SoundEvent;
 
 /**
  * A training that runs fully on the client (hotbar trainer, aim lab, sens finder, ...), so it
@@ -42,6 +44,23 @@ public abstract class Session {
 
 	/** True when the session wants the crosshair hidden (it draws its own). */
 	public boolean hidesCrosshair() {
+		return false;
+	}
+
+	/** Plays a sound that ignores the world position (always at full volume for the player). */
+	protected final void play(Holder<SoundEvent> sound, float pitch, float volume) {
+		Sfx.play(sound, pitch, volume);
+	}
+
+	protected final void play(SoundEvent sound, float pitch, float volume) {
+		Sfx.play(sound, pitch, volume);
+	}
+
+	/**
+	 * True when the stop key should end the session with a result instead of cancelling it
+	 * (open ended trainings like free bot tracking).
+	 */
+	public boolean finishOnStop() {
 		return false;
 	}
 

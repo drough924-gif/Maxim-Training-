@@ -9,6 +9,8 @@ import org.jspecify.annotations.Nullable;
 /** Holds the running client side session (at most one). */
 public final class Sessions {
 	private static @Nullable Session active;
+	/** True while a key repeat (held key) is being handled; set by the keyboard mixin. */
+	public static boolean keyRepeat;
 
 	private Sessions() {
 	}
@@ -44,6 +46,21 @@ public final class Sessions {
 		}
 	}
 
+	/** The stop key: cancels the session, or ends it with a result when it is open ended. */
+	public static void stopByUser() {
+		Session session = active;
+		if (session != null && session.finishOnStop()) {
+			active = null;
+			try {
+				session.stop(false);
+			} catch (Exception e) {
+				MaximTraining.LOGGER.error("Fehler beim Beenden von {}", session.title(), e);
+			}
+		} else {
+			stop(true);
+		}
+	}
+
 	public static void tick() {
 		Session session = active;
 		if (session == null) {
@@ -69,7 +86,7 @@ public final class Sessions {
 
 	public static void onKeyClick(InputConstants.Key key, long nanos) {
 		Session session = active;
-		if (session != null && Minecraft.getInstance().gui.screen() == null) {
+		if (session != null && !keyRepeat && Minecraft.getInstance().gui.screen() == null) {
 			session.onKeyClick(key, nanos);
 		}
 	}

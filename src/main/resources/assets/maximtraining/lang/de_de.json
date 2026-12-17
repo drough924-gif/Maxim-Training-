@@ -5,5 +5,7 @@
 	"death.attack.maximtraining.bot.player": "%1$s wurde von %2$s besiegt",
 	"key.category.maximtraining.main": "Maxim Training",
 	"key.maximtraining.open_menu": "Trainingsmenü öffnen",
-	"key.maximtraining.stop": "Training beenden"
+	"key.maximtraining.stop": "Training beenden",
+	"key.maximtraining.bot_add": "Bot hinzufügen (Aim-Lab)",
+	"key.maximtraining.bot_remove": "Bot entfernen (Aim-Lab)"
 }

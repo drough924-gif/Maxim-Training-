@@ -40,6 +40,8 @@ public final class ModConfig {
 	/** 0 numbers, 1 item names, 2 mixed. */
 	public int hotbarMode = 2;
 	public boolean hotbarVoice = true;
+	/** Sector whose kit the hotbar page loads (crystal has nine different items). */
+	public String hotbarKit = "crystal";
 
 	// --- aim lab ---
 	public int aimDifficulty = 2;
