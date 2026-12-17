@@ -1,0 +1,9 @@
+{
+	"entity.maximtraining.training_bot": "Training Bot",
+	"entity.maximtraining.aim_target": "Aim Target",
+	"death.attack.maximtraining.bot": "%1$s was defeated by a training bot",
+	"death.attack.maximtraining.bot.player": "%1$s was defeated by %2$s",
+	"key.category.maximtraining.main": "Maxim Training",
+	"key.maximtraining.open_menu": "Open training menu",
+	"key.maximtraining.stop": "Stop training"
+}

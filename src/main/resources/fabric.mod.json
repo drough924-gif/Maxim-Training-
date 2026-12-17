@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "maximtraining",
+	"version": "${version}",
+	"name": "Maxim Training",
+	"description": "Dein persönliches PvP-Trainingslager: Aim-Lab mit Sens-Finder, Hotbar-Trainer, Kampf-Bots (1v1 bis 1v4), Sektoren wie bei den Tierlists, Parkour, MLG, Bogen, Schild-Stun, FPS-Boost, Guides und Videos. Hallo Maxim!",
+	"authors": ["Maxim Training"],
+	"contact": {},
+	"license": "MIT",
+	"icon": "assets/maximtraining/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["maxim.training.MaximTraining"],
+		"client": ["maxim.training.client.MaximTrainingClient"]
+	},
+	"mixins": [
+		{
+			"config": "maximtraining.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
