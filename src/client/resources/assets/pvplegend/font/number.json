@@ -1,0 +1,18 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "pvplegend:interdisplay-extrabold.ttf",
+      "size": 20.0,
+      "oversample": 3.0,
+      "shift": [
+        0.0,
+        7.6
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "pvplegend",
+	"version": "${version}",
+	"name": "PvP Legend",
+	"description": "Dein persönlicher PvP-Trainer: Aim-Training, Sensitivity-Finder, Hotbar-Trainer, PvP-Bots, Parkour, MLG, Bogen, Techniken, Videos und FPS-Optimierung. Gemacht für Maxim.",
+	"authors": ["Maxims Freund"],
+	"license": "MIT",
+	"icon": "assets/pvplegend/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["de.maxim.pvplegend.PvpLegend"],
+		"client": ["de.maxim.pvplegend.client.PvpLegendClient"]
+	},
+	"mixins": [
+		{
+			"config": "pvplegend.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
