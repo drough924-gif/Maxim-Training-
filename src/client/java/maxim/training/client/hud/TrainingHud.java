@@ -14,10 +14,19 @@ import maxim.training.core.Difficulty;
 import maxim.training.net.DrillHudPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import org.jspecify.annotations.Nullable;
 
 /** In-game overlay for running drills and sessions. */
 public final class TrainingHud {
+	/** Where the drill card was drawn last; HUD mods under it wait until it is gone. */
+	private static @Nullable Rect card;
+
 	private TrainingHud() {
+	}
+
+	/** The drill card's place in pixels in the last frame, or null when none is shown. */
+	public static @Nullable Rect cardRect() {
+		return card;
 	}
 
 	/** HUD scale: design units to pixels, relative to a 1080p screen. */
@@ -29,6 +38,7 @@ public final class TrainingHud {
 
 	public static void render(GuiGraphicsExtractor graphics) {
 		Minecraft mc = Minecraft.getInstance();
+		card = null;
 		if (mc.gui.hud.isHidden()) {
 			return;
 		}
@@ -57,6 +67,7 @@ public final class TrainingHud {
 		float h = g.dpf(64) + lines * g.dpf(22) + (hud.progress() >= 0 ? g.dpf(16) : 0) + g.dpf(26);
 		float x = ModConfig.get().hudCorner == 1 ? g.width - w - g.dpf(18) : g.dpf(18);
 		Rect r = new Rect(x, g.dpf(18), w, h);
+		card = r;
 		int accent = hud.color() == 0 ? Theme.VIOLET : hud.color() | 0xFF000000;
 		card(g, r, accent);
 		g.text(g.ellipsize(hud.title(), Fonts.H3, w - g.dpf(36)), Fonts.H3, r.x() + g.dpf(18), r.y() + g.dpf(22), Theme.TEXT);

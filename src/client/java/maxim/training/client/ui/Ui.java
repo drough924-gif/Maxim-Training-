@@ -186,6 +186,26 @@ public final class Ui {
 		return false;
 	}
 
+	/**
+	 * Starts a drag when {@code rect} is clicked and returns true while it lasts (until the left button is let go).
+	 */
+	public boolean drag(String id, Rect rect) {
+		if (this.clicked(id, rect)) {
+			this.active = id;
+		}
+		return id.equals(this.active) && this.mouseDown;
+	}
+
+	/** Mouse wheel turns over {@code rect} this frame; taken, so nothing else scrolls with them. */
+	public float wheel(String id, Rect rect) {
+		if (this.interact(id, rect) && this.pendingScroll != 0.0F) {
+			float amount = this.pendingScroll;
+			this.pendingScroll = 0.0F;
+			return amount;
+		}
+		return 0.0F;
+	}
+
 	public boolean rightClicked(String id, Rect rect) {
 		if (!id.equals(this.hot)) {
 			return false;

@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
 
 /** FPS and ping: live FPS, one-click profiles with exact undo, a system check, the network page, the best mods and PC tips. */
 public class FpsTab extends Tab {
-	private static final String[] SECTIONS = {"Boost", "System-Check", "Netzwerk", "Mods", "PC-Tipps"};
+	private static final String[] SECTIONS = {"Boost", "System-Check", "Netzwerk", "FPS-Mods", "PC-Tipps"};
 
 	record Tip(String icon, int color, String title, String text) {
 	}
@@ -363,7 +363,7 @@ public class FpsTab extends Tab {
 			float chipX = r.right() - g.dpf(18) - cw;
 			ui.chip(chipX, r.y() + g.dpf(28), chip, row.level().color, row.level() == SystemCheck.Level.BAD);
 			if (row.action() != SystemCheck.Action.NONE) {
-				String label = row.action() == SystemCheck.Action.MODS ? "Zu den Mods" : "Beheben";
+				String label = row.action() == SystemCheck.Action.MODS ? "Zu den FPS-Mods" : "Beheben";
 				float bw = g.width(label, Fonts.SMALL_B) + g.dpf(44);
 				Rect fix = new Rect(chipX - g.dpf(12) - bw, r.y() + g.dpf(14), bw, g.dpf(28));
 				if (ui.button("fps:sys:fix:" + row.label(), fix, label, row.action() == SystemCheck.Action.MODS ? "chev_right" : "zap", Ui.Kind.SECONDARY)) {

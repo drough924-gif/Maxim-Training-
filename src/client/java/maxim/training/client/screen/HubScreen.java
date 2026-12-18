@@ -9,6 +9,7 @@ import maxim.training.client.config.Stats;
 import maxim.training.client.screen.tabs.AimTab;
 import maxim.training.client.screen.tabs.DrillsTab;
 import maxim.training.client.screen.tabs.FpsTab;
+import maxim.training.client.screen.tabs.ModsTab;
 import maxim.training.client.screen.tabs.HotbarTab;
 import maxim.training.client.screen.tabs.SectorsTab;
 import maxim.training.client.screen.tabs.SettingsTab;
@@ -68,6 +69,7 @@ public class HubScreen extends UiScreen {
 		this.add(new DrillsTab());
 		this.add(new TechniquesTab());
 		this.add(new VideosTab());
+		this.add(new ModsTab());
 		this.add(new FpsTab());
 		this.add(new StatsTab());
 		this.add(new SettingsTab());
@@ -273,11 +275,17 @@ public class HubScreen extends UiScreen {
 		// navigation
 		float y = by + logo + g.dpf(26);
 		String[][] sections = {
-			{"TRAINING", "start", "aim", "hotbar", "sectors", "drills"},
+			{"TRAINING", "start", "aim", "hotbar", "sectors", "drills", "stats"},
 			{"WISSEN", "techniques", "videos"},
-			{"SYSTEM", "fps", "stats", "settings"}
+			{"CLIENT", "mods", "fps", "settings"}
 		};
-		float itemH = g.dpf(36);
+		int items = 0;
+		for (String[] section : sections) {
+			items += section.length - 1;
+		}
+		// the items share the room above the profile card; at most 36 dp each
+		float room = side.bottom() - g.dpf(84) - g.dpf(12) - y - sections.length * g.dpf(30);
+		float itemH = Math.clamp(room / items - g.dpf(2), g.dpf(28), g.dpf(36));
 		for (String[] section : sections) {
 			g.text(section[0], Fonts.TINY, side.x() + g.dpf(24), y + g.dpf(8), Theme.TEXT_4);
 			y += g.dpf(20);

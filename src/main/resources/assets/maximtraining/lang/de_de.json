@@ -6,6 +6,7 @@
 	"key.category.maximtraining.main": "Maxim Training",
 	"key.maximtraining.open_menu": "Trainingsmenü öffnen",
 	"key.maximtraining.stop": "Training beenden",
+	"key.maximtraining.hud_editor": "HUD bearbeiten",
 	"key.maximtraining.bot_add": "Bot hinzufügen (Aim-Lab)",
 	"key.maximtraining.bot_remove": "Bot entfernen (Aim-Lab)"
 }

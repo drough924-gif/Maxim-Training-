@@ -8,6 +8,10 @@ import maxim.training.client.data.ServerPing;
 import maxim.training.client.entity.AimTargetRenderer;
 import maxim.training.client.entity.ClientTrainingBot;
 import maxim.training.client.hud.TrainingHud;
+import maxim.training.client.mods.ClientMods;
+import maxim.training.client.mods.HudEditorScreen;
+import maxim.training.client.mods.HudRenderer;
+import maxim.training.client.mods.list.PotionsMod;
 import maxim.training.client.screen.HubScreen;
 import maxim.training.client.train.Sessions;
 import maxim.training.client.train.Voice;
@@ -42,6 +46,7 @@ public final class MaximTrainingClient implements ClientModInitializer {
 	public static KeyMapping stopKey;
 	public static KeyMapping botAdd;
 	public static KeyMapping botRemove;
+	public static KeyMapping hudEditor;
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -57,9 +62,16 @@ public final class MaximTrainingClient implements ClientModInitializer {
 		stopKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.stop", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, CATEGORY));
 		botAdd = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.bot_add", InputConstants.Type.KEYBOARD, InputConstants.KEY_UP, CATEGORY));
 		botRemove = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.bot_remove", InputConstants.Type.KEYBOARD, InputConstants.KEY_DOWN, CATEGORY));
+		hudEditor = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.hud_editor", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY));
 
 		ClientTickEvents.END_CLIENT_TICK.register(MaximTrainingClient::tick);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, MaximTraining.id("client_mods"), HudRenderer::render);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, MaximTraining.id("training_hud"), TrainingHud::render);
+		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, original -> graphics -> {
+			if (!PotionsMod.hidesVanillaEffects()) {
+				original.extractRenderState(graphics);
+			}
+		});
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> graphics -> {
 			if (!Sessions.hidesCrosshair()) {
 				original.extractRenderState(graphics);
@@ -74,6 +86,7 @@ public final class MaximTrainingClient implements ClientModInitializer {
 		});
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> SensFinderSession.restoreAfterCrash());
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+			ClientMods.save();
 			Sessions.stop(true);
 			Voice.shutdown();
 		});
@@ -88,9 +101,15 @@ public final class MaximTrainingClient implements ClientModInitializer {
 		while (stopKey.consumeClick()) {
 			stopEverything();
 		}
+		while (hudEditor.consumeClick()) {
+			if (mc.gui.screen() == null) {
+				mc.gui.setScreen(new HudEditorScreen());
+			}
+		}
 		Sessions.tick();
 		DrillState.tick();
 		FpsMeter.tick();
+		ClientMods.tick(mc);
 		NetMeter.tick();
 		ServerPing.tick();
 	}
