@@ -174,12 +174,14 @@ public class ModsTab extends Tab {
 		g.text(g.ellipsize(mod.name, Fonts.BODY_B, nameW), Fonts.BODY_B, nameX, tile.y() + g.dpf(11), Theme.TEXT);
 		float subY = tile.y() + g.dpf(29);
 		float subEnd = g.text(mod.category.label, Fonts.SMALL, nameX, subY, Theme.TEXT_3);
-		KeyMapping key = mod.key();
-		if (key != null && !key.isUnbound()) {
-			String name = Widgets.keyName(key);
-			float capX = subEnd + g.dpf(8);
-			if (capX + Widgets.keyCapWidth(g, name) <= nameX + nameW) {
-				Widgets.keyCapSmall(g, capX, subY, name);
+		for (ClientMod.KeySlot slot : mod.keySlots()) {
+			if (!slot.key().isUnbound()) {
+				String name = Widgets.keyName(slot.key());
+				float capX = subEnd + g.dpf(8);
+				if (capX + Widgets.keyCapWidth(g, name) <= nameX + nameW) {
+					Widgets.keyCapSmall(g, capX, subY, name);
+				}
+				break;
 			}
 		}
 
@@ -219,20 +221,21 @@ public class ModsTab extends Tab {
 		return two ? Math.max(leftH, rightH) : leftH + gap + rightH;
 	}
 
-	/** The mod's key as a key cap; a click on it opens Minecraft's key settings to change it. */
-	private void keyRow(Ui ui, Gfx g, Rect row, ClientMod mod, KeyMapping key) {
+	/** One of the mod's keys as a key cap; a click on it opens Minecraft's key settings to change it. */
+	private void keyRow(Ui ui, Gfx g, Rect row, ClientMod mod, ClientMod.KeySlot slot, int index) {
+		KeyMapping key = slot.key();
 		String name = key.isUnbound() ? "KEINE" : Widgets.keyName(key);
 		float capW = Widgets.keyCapWidth(g, name);
-		String hint = mod.hint();
-		Rect ctl = Widgets.settingRow(g, row, "Taste", hint != null ? hint : "", capW);
+		Rect ctl = Widgets.settingRow(g, row, slot.label(), slot.hint(), capW);
 		Rect cap = new Rect(ctl.x(), ctl.cy() - g.dpf(11), capW, g.dpf(22));
+		String id = "mods:page:key:" + mod.id + ":" + index;
 		boolean[] click = new boolean[1];
-		float hov = ui.card("mods:page:key:" + mod.id, cap, click);
+		float hov = ui.card(id, cap, click);
 		Widgets.keyCap(g, cap.x(), cap.cy(), name);
 		if (hov > 0.01F) {
 			g.border(cap, g.dpf(6), Theme.withAlpha(Theme.VIOLET, Math.round(220 * hov)));
 		}
-		if (ui.isHot("mods:page:key:" + mod.id)) {
+		if (ui.isHot(id)) {
 			ui.tooltip("Klick zum Ändern (Minecraft-Tastenbelegung)");
 		}
 		if (click[0]) {
@@ -249,11 +252,9 @@ public class ModsTab extends Tab {
 		float descH = g.paragraphHeight(mod.description, Fonts.BODY, inner, g.dpf(20));
 		boolean hud = mod instanceof HudMod;
 		boolean livePreview = !hud && mod.hasPreview();
-		KeyMapping key = mod.key();
+		List<ClientMod.KeySlot> keys = mod.keySlots();
 		float extra = hud ? g.dpf(160) + g.dpf(ROW) + g.dpf(50) : livePreview ? g.dpf(160) : 0;
-		if (key != null) {
-			extra += g.dpf(ROW);
-		}
+		extra += keys.size() * g.dpf(ROW);
 		float h = pad + g.dpf(50) + g.dpf(14) + descH + g.dpf(14) + g.dpf(ROW) + extra + pad - g.dpf(10);
 		Rect r = new Rect(col.x(), col.y(), col.w(), h);
 		Widgets.panel(g, r);
@@ -277,8 +278,8 @@ public class ModsTab extends Tab {
 		}
 		y += g.dpf(ROW);
 
-		if (key != null) {
-			this.keyRow(ui, g, new Rect(x, y, inner, g.dpf(ROW) - g.dpf(10)), mod, key);
+		for (int i = 0; i < keys.size(); i++) {
+			this.keyRow(ui, g, new Rect(x, y, inner, g.dpf(ROW) - g.dpf(10)), mod, keys.get(i), i);
 			y += g.dpf(ROW);
 		}
 

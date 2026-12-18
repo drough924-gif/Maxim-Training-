@@ -77,6 +77,10 @@ public abstract class ClientMod {
 		return Collections.unmodifiableList(this.settings);
 	}
 
+	/** One key of a mod as its page shows it: a label, the key and what it does. */
+	public record KeySlot(String label, KeyMapping key, String hint) {
+	}
+
 	/** The key this mod listens to, shown as a key cap on its card and page; null for mods without a key. */
 	public @Nullable KeyMapping key() {
 		return null;
@@ -85,6 +89,16 @@ public abstract class ClientMod {
 	/** What the key does, for the mod page, for example "Halten zum Zoomen". */
 	public @Nullable String hint() {
 		return null;
+	}
+
+	/** Every key of the mod, one row each on its page; mods with several keys override this. */
+	public List<KeySlot> keySlots() {
+		KeyMapping key = this.key();
+		if (key == null) {
+			return List.of();
+		}
+		String hint = this.hint();
+		return List.of(new KeySlot("Taste", key, hint != null ? hint : ""));
 	}
 
 	/** Whether the mod page shows a live preview of this mod; HUD mods always have one. */

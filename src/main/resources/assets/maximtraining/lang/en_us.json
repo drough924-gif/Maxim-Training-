@@ -11,6 +11,9 @@
 	"key.maximtraining.freelook": "Freelook",
 	"key.maximtraining.stopwatch": "Stopwatch",
 	"key.maximtraining.snaplook": "Snaplook",
+	"key.maximtraining.text_1": "Text key 1",
+	"key.maximtraining.text_2": "Text key 2",
+	"key.maximtraining.text_3": "Text key 3",
 	"key.maximtraining.bot_add": "Add bot (aim lab)",
 	"key.maximtraining.bot_remove": "Remove bot (aim lab)"
 }

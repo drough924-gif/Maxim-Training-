@@ -82,9 +82,9 @@ public final class ScoreboardMod extends HudMod {
 		List<Line> lines = new ArrayList<>();
 		for (PlayerScoreEntry entry : scoreboard.listPlayerScores(objective).stream().filter(e -> !e.isHidden()).sorted(ORDER).limit(15L).toList()) {
 			Component name = PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName());
-			lines.add(new Line(name, entry.formatValue(format)));
+			lines.add(new Line(ChatMods.NickHider.hide(name), entry.formatValue(format)));
 		}
-		return new Board(objective.getDisplayName(), lines);
+		return new Board(ChatMods.NickHider.hide(objective.getDisplayName()), lines);
 	}
 
 	private static Board sample() {

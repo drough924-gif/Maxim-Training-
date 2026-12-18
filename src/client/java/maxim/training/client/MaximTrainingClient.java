@@ -12,6 +12,7 @@ import maxim.training.client.mods.ClientMods;
 import maxim.training.client.mods.HudEditorScreen;
 import maxim.training.client.mods.HudRenderer;
 import maxim.training.client.mods.list.CameraMods;
+import maxim.training.client.mods.list.ChatMods;
 import maxim.training.client.mods.list.ComfortMods;
 import maxim.training.client.mods.list.FreelookMod;
 import maxim.training.client.mods.list.PotionsMod;
@@ -73,6 +74,10 @@ public final class MaximTrainingClient implements ClientModInitializer {
 		FreelookMod.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.freelook", InputConstants.Type.KEYBOARD, InputConstants.KEY_LALT, CATEGORY)));
 		ComfortMods.Stopwatch.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.stopwatch", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, CATEGORY)));
 		CameraMods.Snaplook.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.snaplook", InputConstants.Type.KEYBOARD, InputConstants.KEY_V, CATEGORY)));
+		for (int i = 0; i < 3; i++) {
+			ChatMods.TextKeys.bind(i, KeyMappingHelper.registerKeyMapping(
+				new KeyMapping("key.maximtraining.text_" + (i + 1), InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY)));
+		}
 
 		ClientTickEvents.END_CLIENT_TICK.register(MaximTrainingClient::tick);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, MaximTraining.id("client_mods"), HudRenderer::render);

@@ -15,6 +15,7 @@ import java.util.List;
 import maxim.training.MaximTraining;
 import maxim.training.client.mods.list.ArmorMod;
 import maxim.training.client.mods.list.CameraMods;
+import maxim.training.client.mods.list.ChatMods;
 import maxim.training.client.mods.list.ComfortMods;
 import maxim.training.client.mods.list.CooldownsMod;
 import maxim.training.client.mods.list.CrosshairMod;
@@ -26,7 +27,12 @@ import maxim.training.client.mods.list.HitParticlesMod;
 import maxim.training.client.mods.list.HitboxMod;
 import maxim.training.client.mods.list.InfoMods;
 import maxim.training.client.mods.list.ItemCounterMod;
+import maxim.training.client.mods.list.ItemTrackerMod;
 import maxim.training.client.mods.list.KeystrokesMod;
+import maxim.training.client.mods.list.LightOverlayMod;
+import maxim.training.client.mods.list.LookAtMod;
+import maxim.training.client.mods.list.NameTagsMod;
+import maxim.training.client.mods.list.PackDisplayMod;
 import maxim.training.client.mods.list.PotionsMod;
 import maxim.training.client.mods.list.ScoreboardMod;
 import maxim.training.client.mods.list.ScreenMods;
@@ -72,6 +78,9 @@ public final class ClientMods {
 		add(new InfoMods.Saturation());
 		add(new InfoMods.DayCounter());
 		add(new ScoreboardMod());
+		add(new LookAtMod());
+		add(new ItemTrackerMod());
+		add(new PackDisplayMod());
 		// PvP
 		add(new TargetHudMod());
 		add(new InfoMods.Combo());
@@ -92,6 +101,7 @@ public final class ClientMods {
 		add(new GraphicsMods.ShinyPots());
 		add(new GraphicsMods.NoFog());
 		add(new GraphicsMods.BlockOutline());
+		add(new NameTagsMod());
 		add(new GraphicsMods.TimeChanger());
 		add(new GraphicsMods.Weather());
 		// comfort
@@ -108,6 +118,10 @@ public final class ClientMods {
 		add(new ScreenMods.ActionBar());
 		add(new ComfortMods.SmartDisconnect());
 		add(new ComfortMods.HeightLimit());
+		add(new ChatMods.Chat());
+		add(new ChatMods.NickHider());
+		add(new ChatMods.TextKeys());
+		add(new LightOverlayMod());
 		load();
 		CombatTracker.init();
 	}

@@ -64,6 +64,7 @@ ICONS = {
     "freelook": "scan-eye", "scoreboard": "list-ordered", "fog": "cloud-fog",
     "view": "view", "heading": "heading", "panel_bottom": "panel-bottom", "log_out": "log-out",
     "height": "arrow-up-to-line",
+    "mask": "venetian-mask", "send": "send", "id_card": "id-card", "scan_eye": "scan-eye",
 }
 
 

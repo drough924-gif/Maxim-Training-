@@ -5,9 +5,11 @@
 	"client": [
 		"AbstractClientPlayerMixin",
 		"CameraMixin",
+		"ChatComponentMixin",
 		"ClientClockInstanceMixin",
 		"ClientPacketListenerMixin",
 		"DebugRendererMixin",
+		"EntityRendererMixin",
 		"FogRendererMixin",
 		"GameRendererMixin",
 		"HudMixin",
@@ -22,7 +24,10 @@
 		"MinecraftMixin",
 		"MouseHandlerMixin",
 		"OverlayTextureMixin",
+		"PlayerInfoMixin",
+		"PlayerTabOverlayMixin",
 		"ScreenEffectRendererMixin",
+		"SubmitNodeCollectionMixin",
 		"TntMinecartRendererMixin",
 		"TntRendererMixin"
 	],
