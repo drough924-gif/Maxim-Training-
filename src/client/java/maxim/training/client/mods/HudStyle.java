@@ -27,6 +27,6 @@ public final class HudStyle {
 	}
 
 	public static float pad(Gfx g) {
-		return g.dpf(8);
+		return g.dpf(7);
 	}
 }

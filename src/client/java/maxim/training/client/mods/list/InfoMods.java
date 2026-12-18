@@ -27,7 +27,7 @@ public final class InfoMods {
 		private final Setting.Bool traffic;
 
 		public Fps() {
-			super("fps", "FPS", "gauge", true, 0.0F, 0.0F, "Zeigt deine Bilder pro Sekunde.");
+			super("fps", "FPS", "gauge", true, Anchor.TOP_LEFT, 0, 0, "Zeigt deine Bilder pro Sekunde.");
 			this.traffic = this.bool("traffic", "Ampelfarben", "Grün ab 120, gelb ab 60, sonst rot", false);
 		}
 
@@ -55,7 +55,7 @@ public final class InfoMods {
 		private final Setting.Bool both;
 
 		public CpsDisplay() {
-			super("cps", "CPS", "click", true, 0.0F, 0.045F, "Deine Klicks pro Sekunde, links und rechts.");
+			super("cps", "CPS", "click", true, Anchor.TOP_LEFT, 0, 26, "Deine Klicks pro Sekunde, links und rechts.");
 			this.both = this.bool("right", "Rechtsklick zeigen", "Zeigt auch die Klicks der rechten Maustaste", true);
 		}
 
@@ -74,7 +74,7 @@ public final class InfoMods {
 		private final Setting.Bool traffic;
 
 		public Ping() {
-			super("ping", "Ping", "wifi", true, 0.0F, 0.09F, "Dein echter Ping zum Server, jede Sekunde gemessen.");
+			super("ping", "Ping", "wifi", true, Anchor.TOP_LEFT, 0, 52, "Dein echter Ping zum Server, jede Sekunde gemessen.");
 			this.traffic = this.bool("traffic", "Ampelfarben", "Grün bis 40 ms, dann cyan, orange und rot", true);
 		}
 
@@ -109,7 +109,7 @@ public final class InfoMods {
 
 	public static final class Combo extends TextHud {
 		public Combo() {
-			super("combo", "Combo", "zap", Category.PVP, true, 0.0F, 0.135F, "Zählt deine Treffer am Stück. Wirst du getroffen, fängt es von vorn an.");
+			super("combo", "Combo", "zap", Category.PVP, true, Anchor.TOP_LEFT, 0, 78, "Zählt deine Treffer am Stück. Wirst du getroffen, fängt es von vorn an.");
 		}
 
 		@Override
@@ -132,7 +132,7 @@ public final class InfoMods {
 
 	public static final class Reach extends TextHud {
 		public Reach() {
-			super("reach", "Reichweite", "crosshair", Category.PVP, true, 0.0F, 0.18F, "Wie weit dein letzter Treffer war, gemessen wie auf dem Server.");
+			super("reach", "Reichweite", "crosshair", Category.PVP, true, Anchor.TOP_LEFT, 0, 104, "Wie weit dein letzter Treffer war, gemessen wie auf dem Server.");
 		}
 
 		@Override
@@ -154,7 +154,7 @@ public final class InfoMods {
 		private final Setting.Bool facing;
 
 		public Coordinates() {
-			super("coords", "Koordinaten", "locate", false, 0.0F, 0.62F, "Deine Position X, Y, Z und die Himmelsrichtung.");
+			super("coords", "Koordinaten", "locate", false, Anchor.TOP_RIGHT, 0, 110, "Deine Position X, Y, Z und die Himmelsrichtung.");
 			this.facing = this.bool("facing", "Himmelsrichtung", "Zeigt, wohin du schaust", true);
 		}
 
@@ -182,7 +182,7 @@ public final class InfoMods {
 		private final Setting.Bool seconds;
 
 		public Clock() {
-			super("clock", "Uhr", "timer", false, 1.0F, 0.0F, "Die echte Uhrzeit.");
+			super("clock", "Uhr", "timer", false, Anchor.TOP_RIGHT, 0, 136, "Die echte Uhrzeit.");
 			this.seconds = this.bool("seconds", "Sekunden", "Zeigt auch die Sekunden", false);
 		}
 
@@ -204,7 +204,7 @@ public final class InfoMods {
 		private Vec3 last = Vec3.ZERO;
 
 		public Speed() {
-			super("speed", "Tempo", "wind", false, 0.0F, 0.67F, "Wie schnell du läufst, in Blöcken pro Sekunde.");
+			super("speed", "Tempo", "wind", false, Anchor.TOP_RIGHT, 0, 162, "Wie schnell du läufst, in Blöcken pro Sekunde.");
 		}
 
 		@Override
@@ -235,7 +235,7 @@ public final class InfoMods {
 
 	public static final class Memory extends TextHud {
 		public Memory() {
-			super("memory", "Arbeitsspeicher", "cpu", false, 1.0F, 0.045F, "Wie viel RAM Minecraft gerade nutzt.");
+			super("memory", "Arbeitsspeicher", "cpu", false, Anchor.TOP_RIGHT, 0, 188, "Wie viel RAM Minecraft gerade nutzt.");
 		}
 
 		@Override
@@ -263,7 +263,7 @@ public final class InfoMods {
 		private long since;
 
 		public Playtime() {
-			super("playtime", "Spielzeit", "hourglass", false, 1.0F, 0.09F, "Wie lange du heute schon spielst (seit dem Start von Minecraft).");
+			super("playtime", "Spielzeit", "hourglass", false, Anchor.TOP_RIGHT, 0, 214, "Wie lange du heute schon spielst (seit dem Start von Minecraft).");
 		}
 
 		@Override
@@ -283,7 +283,7 @@ public final class InfoMods {
 
 	public static final class ServerAddress extends TextHud {
 		public ServerAddress() {
-			super("server", "Server-Adresse", "server", false, 1.0F, 0.135F, "Auf welchem Server du gerade bist.");
+			super("server", "Server-Adresse", "server", false, Anchor.TOP_RIGHT, 0, 240, "Auf welchem Server du gerade bist.");
 		}
 
 		@Override
@@ -303,7 +303,7 @@ public final class InfoMods {
 
 	public static final class Saturation extends TextHud {
 		public Saturation() {
-			super("saturation", "Sättigung", "food", false, 1.0F, 0.18F,
+			super("saturation", "Sättigung", "food", false, Anchor.TOP_RIGHT, 0, 266,
 				"Die versteckte Sättigung: Solange sie über 0 ist, heilst du schnell und dein Hunger sinkt nicht.");
 		}
 
@@ -321,7 +321,7 @@ public final class InfoMods {
 
 	public static final class DayCounter extends TextHud {
 		public DayCounter() {
-			super("day", "Tag-Zähler", "calendar", false, 1.0F, 0.225F, "Der wievielte Tag es in der Welt ist.");
+			super("day", "Tag-Zähler", "calendar", false, Anchor.TOP_RIGHT, 0, 292, "Der wievielte Tag es in der Welt ist.");
 		}
 
 		@Override

@@ -14,7 +14,7 @@ import net.minecraft.client.Options;
 
 /** W, A, S, D, both mouse buttons and the space bar; pressed keys light up. Great for videos and for checking your W-taps. */
 public final class KeystrokesMod extends HudMod {
-	private static final float KEY = 30.0F;
+	private static final float KEY = 28.0F;
 	private static final float GAP = 3.0F;
 	private static final float SPACE_H = 14.0F;
 
@@ -27,7 +27,7 @@ public final class KeystrokesMod extends HudMod {
 	private long lastFrame;
 
 	public KeystrokesMod() {
-		super("keystrokes", "Keystrokes", "keyboard", true, 0.0F, 0.3F,
+		super("keystrokes", "Keystrokes", "keyboard", true, Anchor.TOP_LEFT, 0, 160,
 			"Zeigt deine Tasten W, A, S, D, die Maustasten und die Leertaste. Damit siehst du sofort, ob deine W-Taps sauber sind.");
 		this.mouse = this.bool("mouse", "Maustasten", "Zeigt die linke und rechte Maustaste", true);
 		this.cps = this.bool("cps", "CPS bei den Maustasten", "Klicks pro Sekunde unter LMB und RMB", true);

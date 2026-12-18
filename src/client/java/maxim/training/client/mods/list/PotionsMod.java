@@ -31,7 +31,7 @@ public final class PotionsMod extends HudMod {
 	private final Setting.Bool background;
 
 	public PotionsMod() {
-		super("potions", "Trank-Effekte", "flask", true, 1.0F, 0.0F, "Deine Effekte mit Stufe und Restzeit. Blinkt, kurz bevor ein Effekt endet.");
+		super("potions", "Trank-Effekte", "flask", true, Anchor.TOP_RIGHT, 0, 0, "Deine Effekte mit Stufe und Restzeit. Blinkt, kurz bevor ein Effekt endet.");
 		this.layout = this.choice("layout", "Anordnung", "Untereinander oder nebeneinander", 0, "Senkrecht", "Waagerecht");
 		this.names = this.bool("names", "Namen", "Zeigt den Namen des Effekts neben dem Symbol", true);
 		this.blink = this.bool("blink", "Blinken", "Blinkt in den letzten 10 Sekunden", true);
@@ -126,7 +126,7 @@ public final class PotionsMod extends HudMod {
 		}
 		float pad = HudStyle.pad(g);
 		int icon = g.dp(18);
-		boolean right = this.x() > 0.5F;
+		boolean right = this.anchorX() > 0.75F;
 		if (this.layout.index() == 1) {
 			float cx = x + pad;
 			for (MobEffectInstance effect : effects) {

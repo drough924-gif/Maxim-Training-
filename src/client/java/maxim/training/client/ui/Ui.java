@@ -134,6 +134,7 @@ public final class Ui {
 			this.focus = null;
 		}
 		this.focusClaimed = false;
+		this.syncTextInput();
 		// a click that hit nothing gets one more frame: when the mouse jumped right before the
 		// click, the widget under it only becomes the hovered one in the next frame
 		age(this.clicks);
@@ -145,6 +146,29 @@ public final class Ui {
 
 	private boolean focusClaimed;
 	private boolean frameHadClick;
+	private boolean textInput;
+
+	/**
+	 * Minecraft only sends typed characters while a text field asked for them (the window's text input, which also
+	 * places the IME box), so a focused field switches it on and losing the focus switches it off again.
+	 */
+	private void syncTextInput() {
+		boolean want = this.focus != null;
+		if (want != this.textInput) {
+			this.textInput = want;
+			if (want) {
+				Minecraft.getInstance().textInputManager().startTextInput(this);
+			} else {
+				Minecraft.getInstance().textInputManager().stopTextInput(this);
+			}
+		}
+	}
+
+	/** Gives the text input back, for screens that close. */
+	public void release() {
+		this.focus = null;
+		this.syncTextInput();
+	}
 
 	private static void age(List<float[]> clicks) {
 		clicks.removeIf(c -> ++c[2] > 1);
@@ -600,6 +624,9 @@ public final class Ui {
 		boolean focused = id.equals(this.focus);
 		String text = value;
 		if (focused) {
+			int scale = Math.max(1, g.guiScale);
+			Minecraft.getInstance().textInputManager().setTextInputArea(Math.round(r.x() / scale), Math.round(r.y() / scale), Math.round(r.right() / scale),
+				Math.round(r.bottom() / scale));
 			for (int c : this.typedChars) {
 				if (text.length() < maxLength && c >= 32 && c != 127) {
 					text += new String(Character.toChars(c));

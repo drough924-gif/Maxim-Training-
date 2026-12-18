@@ -20,7 +20,7 @@ public final class HudRenderer {
 		}
 		Gfx g = Gfx.begin(graphics);
 		try {
-			float base = TrainingHud.hudScale(g);
+			float base = unit(g);
 			@Nullable Rect card = TrainingHud.cardRect();
 			for (HudMod mod : ClientMods.hud()) {
 				if (!mod.enabled()) {
@@ -47,24 +47,22 @@ public final class HudRenderer {
 		}
 	}
 
+	/**
+	 * One HUD unit in pixels. It follows Minecraft's GUI scale like the vanilla HUD does, so the elements have the
+	 * size of the hotbar text at every GUI scale.
+	 */
+	public static float unit(Gfx g) {
+		return Math.max(0.5F, g.guiScale * 0.6F);
+	}
+
 	/** Space kept free along the screen edges, in pixels. */
-	public static float margin(float base) {
-		return Math.round(6.0F * base);
+	public static float margin(float unit) {
+		return Math.round(5.0F * unit);
 	}
 
 	/** Where an element of {@code size} goes on this screen. */
-	public static Rect place(Gfx g, HudMod mod, HudMod.Size size, float base) {
-		float margin = margin(base);
-		float x = margin + mod.x() * Math.max(0.0F, g.width - 2.0F * margin - size.w());
-		float y = margin + mod.y() * Math.max(0.0F, g.height - 2.0F * margin - size.h());
-		return new Rect(Math.round(x), Math.round(y), size.w(), size.h());
-	}
-
-	/** The stored share (0..1) for an element whose left or top edge is at {@code pos} pixels. */
-	public static float share(float pos, float elementSize, float screenSize, float base) {
-		float margin = margin(base);
-		float free = screenSize - 2.0F * margin - elementSize;
-		return free <= 0.0F ? 0.0F : Math.clamp((pos - margin) / free, 0.0F, 1.0F);
+	public static Rect place(Gfx g, HudMod mod, HudMod.Size size, float unit) {
+		return mod.place(g.width, g.height, size, unit, margin(unit));
 	}
 
 	private static boolean overlaps(Rect a, Rect b) {

@@ -57,7 +57,7 @@ public final class HudEditorScreen extends UiScreen {
 	protected void draw(Gfx g) {
 		Ui ui = this.ui;
 		float uiU = g.u;
-		float base = TrainingHud.hudScale(g);
+		float base = HudRenderer.unit(g);
 
 		List<HudMod> mods = new ArrayList<>();
 		Map<HudMod, HudMod.Size> sizes = new IdentityHashMap<>();
@@ -195,7 +195,7 @@ public final class HudEditorScreen extends UiScreen {
 				this.guideY = sy[1];
 			}
 		}
-		mod.place(HudRenderer.share(x, size.w(), g.width, base), HudRenderer.share(y, size.h(), g.height, base));
+		mod.moveTo(x, y, size, g.width, g.height, base, HudRenderer.margin(base));
 		return HudRenderer.place(g, mod, size, base);
 	}
 

@@ -21,7 +21,7 @@ public final class ToggleSprintMod extends TextHud {
 	private boolean forcedSneak;
 
 	public ToggleSprintMod() {
-		super("toggle_sprint", "Auto-Sprint", "wind", Category.COMFORT, true, 0.0F, 0.225F,
+		super("toggle_sprint", "Auto-Sprint", "wind", Category.COMFORT, true, Anchor.TOP_LEFT, 0, 130,
 			"Einmal die Sprinttaste drücken und du sprintest, bis du sie wieder drückst. Perfekt für W-Taps: nach dem Loslassen von W sprintest du sofort weiter.");
 		this.mode = this.choice("mode", "Modus", "Umschalten: Taste drücken zum An- und Ausschalten. Immer: du sprintest immer, wenn du läufst.", 0,
 			"Umschalten", "Immer");

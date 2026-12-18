@@ -36,7 +36,7 @@ public final class TargetHudMod extends HudMod {
 	private long lastFrame;
 
 	public TargetHudMod() {
-		super("target_hud", "Gegner-Anzeige", "target", ClientMod.Category.PVP, true, 0.62F, 0.62F,
+		super("target_hud", "Gegner-Anzeige", "target", ClientMod.Category.PVP, true, Anchor.CENTER, 132, 60,
 			"Zeigt deinen Gegner mit Leben, Absorption, Rüstung und Abstand. Der Balken zeigt, wie viel dein letzter Treffer gemacht hat.");
 		this.unit = this.choice("unit", "Leben in", "Herzen oder Lebenspunkte (1 Herz = 2 Punkte)", 0, "Herzen", "Punkte");
 		this.compare = this.bool("compare", "Vergleich", "Zeigt, ob du gerade mehr Leben hast als dein Gegner", true);

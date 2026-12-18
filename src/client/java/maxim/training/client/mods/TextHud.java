@@ -11,12 +11,13 @@ public abstract class TextHud extends HudMod {
 	protected final Setting.Bool showLabel;
 	protected final Setting.Color valueColor;
 
-	protected TextHud(String id, String name, String icon, boolean defaultOn, float x, float y, String description) {
-		this(id, name, icon, Category.HUD, defaultOn, x, y, description);
+	protected TextHud(String id, String name, String icon, boolean defaultOn, Anchor anchor, float offsetX, float offsetY, String description) {
+		this(id, name, icon, Category.HUD, defaultOn, anchor, offsetX, offsetY, description);
 	}
 
-	protected TextHud(String id, String name, String icon, Category category, boolean defaultOn, float x, float y, String description) {
-		super(id, name, icon, category, defaultOn, x, y, description);
+	protected TextHud(String id, String name, String icon, Category category, boolean defaultOn, Anchor anchor, float offsetX, float offsetY,
+		String description) {
+		super(id, name, icon, category, defaultOn, anchor, offsetX, offsetY, description);
 		this.background = this.bool("bg", "Hintergrund", "Dunkle Box hinter dem Text", true);
 		this.showLabel = this.bool("label", "Beschriftung", "Zeigt vor dem Wert, was er bedeutet", true);
 		this.valueColor = this.color("color", "Farbe", "Farbe des Werts", 0);
@@ -39,7 +40,7 @@ public abstract class TextHud extends HudMod {
 		if (this.showLabel.on()) {
 			w += g.width(this.label().toUpperCase(Locale.ROOT), Fonts.CAPTION) + g.dpf(7);
 		}
-		return new Size(w, g.dpf(24));
+		return new Size(w, g.dpf(22));
 	}
 
 	@Override

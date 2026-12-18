@@ -35,7 +35,7 @@ public final class ItemCounterMod extends HudMod {
 	private final Setting.Bool background;
 
 	public ItemCounterMod() {
-		super("item_counter", "Item-Zähler", "layers", ClientMod.Category.PVP, true, 0.0F, 0.55F,
+		super("item_counter", "Item-Zähler", "layers", ClientMod.Category.PVP, true, Anchor.BOTTOM_RIGHT, 70, 0,
 			"Zählt Totems, Perlen, Äpfel, Heiltränke und mehr in deinem Inventar. So weißt du immer, was noch übrig ist.");
 		this.group("totems", "Totems", Items.TOTEM_OF_UNDYING, 3, true, s -> s.is(Items.TOTEM_OF_UNDYING));
 		this.group("pearls", "Enderperlen", Items.ENDER_PEARL, 16, true, s -> s.is(Items.ENDER_PEARL));

@@ -29,7 +29,7 @@ public final class ArmorMod extends HudMod {
 	private final Setting.Bool background;
 
 	public ArmorMod() {
-		super("armor", "Rüstung", "shield", true, 1.0F, 0.78F, "Deine Rüstung und das Item in der Hand mit Haltbarkeit. Rot heißt: gleich kaputt.");
+		super("armor", "Rüstung", "shield", true, Anchor.BOTTOM_RIGHT, 0, 0, "Deine Rüstung und das Item in der Hand mit Haltbarkeit. Rot heißt: gleich kaputt.");
 		this.layout = this.choice("layout", "Anordnung", "Untereinander oder nebeneinander", 0, "Senkrecht", "Waagerecht");
 		this.text = this.choice("text", "Haltbarkeit", "Wie die Haltbarkeit angezeigt wird", 0, "Prozent", "Zahl", "Aus");
 		this.hand = this.bool("hand", "Hand-Items", "Zeigt auch, was du in den Händen hältst", true);

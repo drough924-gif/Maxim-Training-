@@ -21,7 +21,7 @@ public final class DirectionMod extends HudMod {
 	private final Setting.Color accent;
 
 	public DirectionMod() {
-		super("direction", "Kompass", "locate", false, 0.5F, 0.0F, "Ein Kompass-Band oben am Bildschirm, mit Himmelsrichtung und Grad.");
+		super("direction", "Kompass", "locate", false, Anchor.TOP, 0, 0, "Ein Kompass-Band oben am Bildschirm, mit Himmelsrichtung und Grad.");
 		this.background = this.bool("bg", "Hintergrund", "Dunkle Box hinter dem Kompass", true);
 		this.degrees = this.bool("degrees", "Grad anzeigen", "Zeigt die Richtung auch in Grad", true);
 		this.accent = this.color("color", "Farbe", "Farbe der Markierung", 1);

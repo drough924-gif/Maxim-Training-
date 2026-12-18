@@ -41,7 +41,7 @@ public final class CooldownsMod extends HudMod {
 	private final Setting.Bool background;
 
 	public CooldownsMod() {
-		super("cooldowns", "Cooldowns", "hourglass", ClientMod.Category.PVP, true, 0.5F, 0.7F,
+		super("cooldowns", "Cooldowns", "hourglass", ClientMod.Category.PVP, true, Anchor.CENTER, 0, 34,
 			"Zeigt, wann du Perle, Windladung oder Schild wieder benutzen kannst.");
 		this.accent = this.color("color", "Farbe", "Farbe des Rings", 2);
 		this.seconds = this.bool("seconds", "Sekunden", "Zeigt die Restzeit in Sekunden unter dem Item", true);

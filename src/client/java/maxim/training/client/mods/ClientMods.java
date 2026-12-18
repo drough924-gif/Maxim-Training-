@@ -138,14 +138,16 @@ public final class ClientMods {
 	public static void save() {
 		dirty = false;
 		JsonObject root = new JsonObject();
-		root.addProperty("version", 1);
+		root.addProperty("version", 2);
 		JsonObject mods = new JsonObject();
 		for (ClientMod mod : ALL) {
 			JsonObject o = new JsonObject();
 			o.addProperty("on", mod.enabled());
 			if (mod instanceof HudMod hud) {
-				o.addProperty("x", hud.x());
-				o.addProperty("y", hud.y());
+				o.addProperty("ax", hud.anchorX());
+				o.addProperty("ay", hud.anchorY());
+				o.addProperty("ox", hud.offsetX());
+				o.addProperty("oy", hud.offsetY());
 				o.addProperty("scale", hud.scale());
 			}
 			JsonObject settings = new JsonObject();
@@ -184,8 +186,9 @@ public final class ClientMods {
 					if (o.has("on")) {
 						mod.loadEnabled(o.get("on").getAsBoolean());
 					}
-					if (mod instanceof HudMod hud && o.has("x") && o.has("y")) {
-						hud.load(o.get("x").getAsFloat(), o.get("y").getAsFloat(), o.has("scale") ? o.get("scale").getAsFloat() : 1.0F);
+					if (mod instanceof HudMod hud && o.has("ax") && o.has("ay") && o.has("ox") && o.has("oy")) {
+						hud.load(o.get("ax").getAsFloat(), o.get("ay").getAsFloat(), o.get("ox").getAsFloat(), o.get("oy").getAsFloat(),
+							o.has("scale") ? o.get("scale").getAsFloat() : 1.0F);
 					}
 					JsonObject settings = o.getAsJsonObject("settings");
 					if (settings != null) {

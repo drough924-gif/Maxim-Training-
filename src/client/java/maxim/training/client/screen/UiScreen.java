@@ -112,6 +112,12 @@ public abstract class UiScreen extends Screen {
 	}
 
 	@Override
+	public void removed() {
+		this.ui.release();
+		super.removed();
+	}
+
+	@Override
 	public boolean isPauseScreen() {
 		return false;
 	}
