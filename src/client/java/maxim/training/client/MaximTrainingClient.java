@@ -11,10 +11,12 @@ import maxim.training.client.hud.TrainingHud;
 import maxim.training.client.mods.ClientMods;
 import maxim.training.client.mods.HudEditorScreen;
 import maxim.training.client.mods.HudRenderer;
+import maxim.training.client.mods.list.CameraMods;
 import maxim.training.client.mods.list.ComfortMods;
 import maxim.training.client.mods.list.FreelookMod;
 import maxim.training.client.mods.list.PotionsMod;
 import maxim.training.client.mods.list.ScoreboardMod;
+import maxim.training.client.mods.list.ScreenMods;
 import maxim.training.client.mods.list.ZoomMod;
 import maxim.training.client.screen.HubScreen;
 import maxim.training.client.train.Sessions;
@@ -70,6 +72,7 @@ public final class MaximTrainingClient implements ClientModInitializer {
 		ZoomMod.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.zoom", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CATEGORY)));
 		FreelookMod.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.freelook", InputConstants.Type.KEYBOARD, InputConstants.KEY_LALT, CATEGORY)));
 		ComfortMods.Stopwatch.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.stopwatch", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, CATEGORY)));
+		CameraMods.Snaplook.bind(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.maximtraining.snaplook", InputConstants.Type.KEYBOARD, InputConstants.KEY_V, CATEGORY)));
 
 		ClientTickEvents.END_CLIENT_TICK.register(MaximTrainingClient::tick);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, MaximTraining.id("client_mods"), HudRenderer::render);
@@ -85,6 +88,8 @@ public final class MaximTrainingClient implements ClientModInitializer {
 			}
 		});
 		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, original -> graphics -> ComfortMods.BossBar.render(graphics, original));
+		HudElementRegistry.replaceElement(VanillaHudElements.TITLE_AND_SUBTITLE, original -> graphics -> ScreenMods.Titles.render(graphics, original));
+		HudElementRegistry.replaceElement(VanillaHudElements.OVERLAY_MESSAGE, original -> graphics -> ScreenMods.ActionBar.render(graphics, original));
 		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, original -> graphics -> {
 			if (!ScoreboardMod.replacesVanilla()) {
 				original.extractRenderState(graphics);

@@ -6,7 +6,7 @@ import java.util.Locale;
 import maxim.training.client.ui.Theme;
 
 /** One option of a client mod, shown in its settings and saved with it. */
-public abstract sealed class Setting<T> permits Setting.Bool, Setting.Slider, Setting.Choice, Setting.Color {
+public abstract sealed class Setting<T> permits Setting.Bool, Setting.Slider, Setting.Choice, Setting.Color, Setting.Text {
 	public final String id;
 	public final String label;
 	public final String description;
@@ -119,6 +119,33 @@ public abstract sealed class Setting<T> permits Setting.Bool, Setting.Slider, Se
 		@Override
 		void load(JsonElement json) {
 			this.value = Math.clamp(json.getAsInt(), 0, this.options.length - 1);
+		}
+	}
+
+	/** A short line of text, for example a nickname or a chat message. */
+	public static final class Text extends Setting<String> {
+		public final int maxLength;
+		public final String placeholder;
+
+		public Text(String id, String label, String description, String fallback, int maxLength, String placeholder) {
+			super(id, label, description, fallback);
+			this.maxLength = maxLength;
+			this.placeholder = placeholder;
+		}
+
+		public String text() {
+			return this.value;
+		}
+
+		@Override
+		JsonElement save() {
+			return new JsonPrimitive(this.value);
+		}
+
+		@Override
+		void load(JsonElement json) {
+			String text = json.getAsString();
+			this.value = text.length() > this.maxLength ? text.substring(0, this.maxLength) : text;
 		}
 	}
 

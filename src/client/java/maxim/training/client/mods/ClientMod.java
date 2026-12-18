@@ -130,6 +130,10 @@ public abstract class ClientMod {
 		return this.add(new Setting.Color(id, label, description, fallback));
 	}
 
+	protected Setting.Text text(String id, String label, String description, String fallback, int maxLength, String placeholder) {
+		return this.add(new Setting.Text(id, label, description, fallback, maxLength, placeholder));
+	}
+
 	private <S extends Setting<?>> S add(S setting) {
 		this.settings.add(setting);
 		return setting;

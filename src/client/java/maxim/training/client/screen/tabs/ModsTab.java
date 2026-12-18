@@ -409,6 +409,10 @@ public class ModsTab extends Tab {
 				Rect ctl = Widgets.settingRow(g, row, c.label, c.description, total);
 				c.set(ui.segmented(id, ctl.inset(0, g.dpf(5)), c.options, c.index()));
 			}
+			case Setting.Text t -> {
+				Rect ctl = Widgets.settingRow(g, row, t.label, t.description, Math.min(g.dpf(240), row.w() * 0.55F));
+				t.set(ui.textField(id, ctl.inset(0, g.dpf(4)), t.text(), t.placeholder, t.maxLength));
+			}
 			case Setting.Color col -> {
 				int n = Setting.Color.RAINBOW + 1;
 				float cell = g.dpf(24);

@@ -3,6 +3,7 @@
 	"package": "maxim.training.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"AbstractClientPlayerMixin",
 		"CameraMixin",
 		"ClientClockInstanceMixin",
 		"ClientPacketListenerMixin",
@@ -10,6 +11,7 @@
 		"FogRendererMixin",
 		"GameRendererMixin",
 		"HudMixin",
+		"ItemStackMixin",
 		"KeyMappingMixin",
 		"KeyboardHandlerMixin",
 		"LevelMixin",
@@ -19,6 +21,7 @@
 		"LivingEntityRendererMixin",
 		"MinecraftMixin",
 		"MouseHandlerMixin",
+		"OverlayTextureMixin",
 		"ScreenEffectRendererMixin",
 		"TntMinecartRendererMixin",
 		"TntRendererMixin"

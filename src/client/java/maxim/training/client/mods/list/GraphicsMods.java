@@ -5,9 +5,13 @@ import maxim.training.client.mods.Setting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.fog.FogData;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.material.FogType;
 
 /**
@@ -243,6 +247,33 @@ public final class GraphicsMods {
 			}
 			Minecraft mc = Minecraft.getInstance();
 			return entity == mc.player && (!instance.firstPersonOnly.on() || mc.options.getCameraType().isFirstPerson());
+		}
+	}
+
+	/** Shiny pots: potions shimmer like enchanted items again, as in old versions, so you find them faster. */
+	public static final class ShinyPots extends ClientMod {
+		private static ShinyPots instance;
+		private final Setting.Bool arrows;
+
+		public ShinyPots() {
+			super("shiny_pots", "Glänzende Tränke", "sparkles", Category.GRAPHICS, false,
+				"Tränke glänzen wieder wie verzauberte Items, so wie früher. Im Inventar und in der Hotbar findest du sie schneller.");
+			this.arrows = this.bool("arrows", "Auch Pfeile", "Pfeile mit Trank-Effekt glänzen auch", false);
+			instance = this;
+		}
+
+		/** Whether {@code stack} should get the enchantment shimmer. */
+		public static boolean shiny(ItemStack stack) {
+			if (!on(instance)) {
+				return false;
+			}
+			boolean potion = stack.is(Items.POTION) || stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION)
+				|| instance.arrows.on() && stack.is(Items.TIPPED_ARROW);
+			if (!potion) {
+				return false;
+			}
+			PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+			return contents != null && contents.hasEffects();
 		}
 	}
 }

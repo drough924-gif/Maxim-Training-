@@ -674,8 +674,9 @@ public final class Ui {
 	}
 
 	/**
-	 * Applies one key to the focused field's text: Ctrl+A selects all (the next input replaces it), Ctrl+C/X/V copy, cut
-	 * and paste the whole text, (Ctrl+)Backspace deletes a character (word), Enter/Escape/Tab end the editing.
+	 * Applies one key to the focused field's text: Ctrl+A selects all (the next typed character replaces it), Ctrl+C/X/V
+	 * copy, cut and paste the whole text, (Ctrl+)Backspace deletes a character (word), Enter/Escape/Tab end the editing.
+	 * Letter keys change nothing here: their character arrives separately through {@link #charTyped}.
 	 */
 	private String editKey(KeyEvent key, String text, int maxLength) {
 		int k = key.key();
@@ -686,9 +687,8 @@ public final class Ui {
 		if (key.isPaste()) {
 			return this.insert(text, Minecraft.getInstance().keyboardHandler.getClipboard(), maxLength);
 		}
-		boolean selected = this.allSelected;
-		this.allSelected = false;
 		if (key.isCopy() || key.isCut()) {
+			this.allSelected = false;
 			if (text.isEmpty()) {
 				return text;
 			}
@@ -696,6 +696,8 @@ public final class Ui {
 			return key.isCut() ? "" : text;
 		}
 		if (k == InputConstants.KEY_BACKSPACE || k == InputConstants.KEY_DELETE) {
+			boolean selected = this.allSelected;
+			this.allSelected = false;
 			if (selected) {
 				return "";
 			}
@@ -708,16 +710,10 @@ public final class Ui {
 			this.setFocus(null);
 			return text;
 		}
-		// any other key (arrows, Home, End...) keeps the text and just drops the selection, unless it is a lone modifier
-		if (isModifier(k)) {
-			this.allSelected = selected;
+		if (k == InputConstants.KEY_LEFT || k == InputConstants.KEY_RIGHT || k == InputConstants.KEY_HOME || k == InputConstants.KEY_END) {
+			this.allSelected = false;
 		}
 		return text;
-	}
-
-	private static boolean isModifier(int key) {
-		return key == InputConstants.KEY_LSHIFT || key == InputConstants.KEY_RSHIFT || key == InputConstants.KEY_LCONTROL || key == InputConstants.KEY_RCONTROL
-			|| key == InputConstants.KEY_LALT || key == InputConstants.KEY_RALT || key == InputConstants.KEY_LGUI || key == InputConstants.KEY_RGUI;
 	}
 
 	/** Appends typed or pasted text (line breaks become spaces, other control characters are dropped), replacing a Ctrl+A selection. */

@@ -62,6 +62,8 @@ ICONS = {
     "zoom": "zoom-in", "cloud": "cloud-rain", "cloud_off": "cloud-off", "box": "box",
     "totem": "shield-plus", "map": "map", "clock": "clock", "vibrate": "vibrate",
     "freelook": "scan-eye", "scoreboard": "list-ordered", "fog": "cloud-fog",
+    "view": "view", "heading": "heading", "panel_bottom": "panel-bottom", "log_out": "log-out",
+    "height": "arrow-up-to-line",
 }
 
 

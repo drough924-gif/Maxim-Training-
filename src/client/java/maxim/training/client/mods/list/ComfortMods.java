@@ -11,7 +11,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.BlockItem;
 import org.jspecify.annotations.Nullable;
 
 /** Smaller comfort mods: boss bar, own name tag, chunk borders and the stopwatch. */
@@ -184,6 +191,104 @@ public final class ComfortMods {
 		@Override
 		protected int color(boolean preview) {
 			return !this.running && this.elapsed > 0L ? Theme.WARN : super.color(preview);
+		}
+	}
+
+	/** Smart disconnect: asks once more before you leave a server, so a misclick in the menu does not cost you the game. */
+	public static final class SmartDisconnect extends ClientMod {
+		private static SmartDisconnect instance;
+		private final Setting.Bool singleplayer;
+		private boolean confirmed;
+
+		public SmartDisconnect() {
+			super("smart_disconnect", "Sicher verlassen", "log_out", Category.COMFORT, false,
+				"Fragt noch einmal nach, bevor du einen Server verlässt. Ein Verklicker im Menü kostet dich so keine Runde mehr.");
+			this.singleplayer = this.bool("singleplayer", "Auch in Einzelspieler", "Auch beim Speichern und Verlassen einer Welt fragen", false);
+			instance = this;
+		}
+
+		/**
+		 * Called before Minecraft leaves the world; returns true when it shows the question instead (the caller then
+		 * stops). A "Verlassen" answer runs the disconnect again, which then goes through.
+		 */
+		public static boolean intercept(Minecraft mc, Component message) {
+			SmartDisconnect mod = instance;
+			if (mod == null || !mod.enabled()) {
+				return false;
+			}
+			if (mod.confirmed) {
+				mod.confirmed = false;
+				return false;
+			}
+			boolean local = mc.isLocalServer();
+			if (local && !mod.singleplayer.on()) {
+				return false;
+			}
+			ServerData server = mc.getCurrentServer();
+			String where = local ? "diese Welt" : server != null ? server.name : "den Server";
+			mc.gui.setScreen(new ConfirmScreen(leave -> {
+				if (leave) {
+					mod.confirmed = true;
+					mc.disconnectFromWorld(message);
+				} else {
+					mc.gui.setScreen(new PauseScreen(true));
+				}
+			}, Component.literal(local ? "Welt verlassen?" : "Server verlassen?"), Component.literal("Willst du " + where + " wirklich verlassen?"),
+				Component.literal("Verlassen"), Component.literal("Bleiben")));
+			return true;
+		}
+	}
+
+	/** Height limit: a warning shortly before the build limit, so a bridge or tower does not end in a surprise. */
+	public static final class HeightLimit extends TextHud {
+		private final Setting.Slider distance;
+		private final Setting.Bool onlyBlocks;
+		private int left = -1;
+
+		public HeightLimit() {
+			super("height_limit", "Bauhöhe", "height", Category.COMFORT, false, Anchor.CENTER, 0, 34,
+				"Warnt dich kurz vor der maximalen Bauhöhe. So weißt du beim Hochbauen, wie viele Blöcke noch gehen.");
+			this.distance = this.slider("distance", "Ab Abstand", "Ab wie vielen Blöcken bis zum Limit die Warnung kommt", 8.0F, 2.0F, 30.0F, 1.0F, "");
+			this.onlyBlocks = this.bool("only_blocks", "Nur mit Blöcken", "Nur zeigen, wenn du Blöcke in der Hand hast", true);
+		}
+
+		@Override
+		public void tick(Minecraft mc) {
+			LocalPlayer player = mc.player;
+			this.left = -1;
+			if (player == null || mc.level == null) {
+				return;
+			}
+			if (this.onlyBlocks.on() && !(player.getMainHandItem().getItem() instanceof BlockItem) && !(player.getOffhandItem().getItem() instanceof BlockItem)) {
+				return;
+			}
+			// the highest block you can place, measured from the block under your feet
+			int left = mc.level.getMaxY() - (Mth.floor(player.getY()) - 1);
+			if (left <= this.distance.value()) {
+				this.left = Math.max(0, left);
+			}
+		}
+
+		@Override
+		public boolean visible(boolean preview) {
+			return preview || this.left >= 0;
+		}
+
+		@Override
+		protected String label() {
+			return "Bauhöhe";
+		}
+
+		@Override
+		protected String value(boolean preview) {
+			int left = preview ? 3 : this.left;
+			return left == 0 ? "Limit erreicht" : "noch " + left + (left == 1 ? " Block" : " Blöcke");
+		}
+
+		@Override
+		protected int color(boolean preview) {
+			int left = preview ? 3 : this.left;
+			return left == 0 ? Theme.DANGER : left <= 3 ? Theme.WARN : super.color(preview);
 		}
 	}
 }
