@@ -58,6 +58,10 @@ ICONS = {
     "prev": "skip-back", "radar": "radar", "film": "clapperboard", "tag": "tag", "shirt": "shirt",
     "pen": "pen-line", "history": "history", "food": "drumstick", "bomb": "bomb", "sun": "sun",
     "palette": "palette", "text": "type",
+    # client mods
+    "zoom": "zoom-in", "cloud": "cloud-rain", "cloud_off": "cloud-off", "box": "box",
+    "totem": "shield-plus", "map": "map", "clock": "clock", "vibrate": "vibrate",
+    "freelook": "scan-eye", "scoreboard": "list-ordered", "fog": "cloud-fog",
 }
 
 

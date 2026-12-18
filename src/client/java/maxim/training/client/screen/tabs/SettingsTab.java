@@ -123,11 +123,11 @@ public class SettingsTab extends Tab {
 	}
 
 	private static String keyName(KeyMapping key) {
-		return key.getTranslatedKeyMessage().getString().toUpperCase();
+		return Widgets.keyName(key);
 	}
 
 	private float keyWidth(Gfx g, KeyMapping key) {
-		return Math.max(g.dpf(22), g.width(keyName(key), Fonts.TINY) + g.dpf(12));
+		return Widgets.keyCapWidth(g, keyName(key));
 	}
 
 	private void key(Gfx g, Rect r, String label, KeyMapping key) {

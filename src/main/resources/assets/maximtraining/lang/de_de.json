@@ -7,6 +7,9 @@
 	"key.maximtraining.open_menu": "Trainingsmenü öffnen",
 	"key.maximtraining.stop": "Training beenden",
 	"key.maximtraining.hud_editor": "HUD bearbeiten",
+	"key.maximtraining.zoom": "Zoom",
+	"key.maximtraining.freelook": "Freelook (frei umschauen)",
+	"key.maximtraining.stopwatch": "Stoppuhr",
 	"key.maximtraining.bot_add": "Bot hinzufügen (Aim-Lab)",
 	"key.maximtraining.bot_remove": "Bot entfernen (Aim-Lab)"
 }

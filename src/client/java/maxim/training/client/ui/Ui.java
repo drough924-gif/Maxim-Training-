@@ -36,8 +36,10 @@ public final class Ui {
 	private final List<float[]> clicks = new ArrayList<>();
 	private final List<float[]> rightClicks = new ArrayList<>();
 	private float pendingScroll;
-	private final List<Integer> typedChars = new ArrayList<>();
-	private final List<KeyEvent> keys = new ArrayList<>();
+	/** Typed characters (Integer code points) and key presses for the focused text field, in the order they came. */
+	private final List<Object> textInputs = new ArrayList<>();
+	/** Ctrl+A in the focused text field: the next key replaces the whole text. */
+	private boolean allSelected;
 
 	private @Nullable String hot;
 	private @Nullable String hotCandidate;
@@ -83,13 +85,13 @@ public final class Ui {
 	}
 
 	public void charTyped(int codepoint) {
-		this.typedChars.add(codepoint);
+		this.textInputs.add(codepoint);
 	}
 
 	/** Returns true when a focused text field takes the key. */
 	public boolean keyPressed(KeyEvent event) {
 		if (this.focus != null) {
-			this.keys.add(event);
+			this.textInputs.add(event);
 			return true;
 		}
 		return false;
@@ -100,7 +102,14 @@ public final class Ui {
 	}
 
 	public void clearFocus() {
-		this.focus = null;
+		this.setFocus(null);
+	}
+
+	private void setFocus(@Nullable String id) {
+		if (id == null || !id.equals(this.focus)) {
+			this.allSelected = false;
+		}
+		this.focus = id;
 	}
 
 	// ------------------------------------------------------------------ frame
@@ -131,7 +140,7 @@ public final class Ui {
 		this.scrollHot = this.scrollCandidate;
 		// a click anywhere else removes the text focus
 		if (this.frameHadClick && !this.focusClaimed) {
-			this.focus = null;
+			this.setFocus(null);
 		}
 		this.focusClaimed = false;
 		this.syncTextInput();
@@ -140,8 +149,7 @@ public final class Ui {
 		age(this.clicks);
 		age(this.rightClicks);
 		this.pendingScroll = 0.0F;
-		this.typedChars.clear();
-		this.keys.clear();
+		this.textInputs.clear();
 	}
 
 	private boolean focusClaimed;
@@ -166,7 +174,7 @@ public final class Ui {
 
 	/** Gives the text input back, for screens that close. */
 	public void release() {
-		this.focus = null;
+		this.setFocus(null);
 		this.syncTextInput();
 	}
 
@@ -618,7 +626,7 @@ public final class Ui {
 		Gfx g = this.gfx;
 		boolean hovered = this.interact(id, r);
 		if (this.clicked(id, r)) {
-			this.focus = id;
+			this.setFocus(id);
 			this.focusClaimed = true;
 		}
 		boolean focused = id.equals(this.focus);
@@ -627,22 +635,20 @@ public final class Ui {
 			int scale = Math.max(1, g.guiScale);
 			Minecraft.getInstance().textInputManager().setTextInputArea(Math.round(r.x() / scale), Math.round(r.y() / scale), Math.round(r.right() / scale),
 				Math.round(r.bottom() / scale));
-			for (int c : this.typedChars) {
-				if (text.length() < maxLength && c >= 32 && c != 127) {
-					text += new String(Character.toChars(c));
+			for (Object input : this.textInputs) {
+				if (!focused) {
+					break;
+				}
+				if (input instanceof Integer c) {
+					if (c >= 32 && c != 127) {
+						text = this.insert(text, new String(Character.toChars(c)), maxLength);
+					}
+				} else if (input instanceof KeyEvent key) {
+					text = this.editKey(key, text, maxLength);
+					focused = id.equals(this.focus);
 				}
 			}
-			for (KeyEvent key : this.keys) {
-				int k = key.key();
-				if (k == InputConstants.KEY_BACKSPACE && !text.isEmpty()) {
-					text = text.substring(0, text.offsetByCodePoints(text.length(), -1));
-				} else if (k == InputConstants.KEY_RETURN || k == InputConstants.KEY_NUMPADENTER || k == InputConstants.KEY_ESCAPE || k == InputConstants.KEY_TAB) {
-					this.focus = null;
-					focused = false;
-				}
-			}
-			this.typedChars.clear();
-			this.keys.clear();
+			this.textInputs.clear();
 		}
 		float h = this.hoverAnim(id, hovered);
 		float f = this.anim(id, 1, focused ? 1.0F : 0.0F, 16.0F);
@@ -654,6 +660,10 @@ public final class Ui {
 		if (text.isEmpty() && !focused) {
 			g.text(placeholder, style, tx, r.cy(), Theme.TEXT_3);
 		} else {
+			if (focused && this.allSelected && !text.isEmpty()) {
+				float sh = g.metrics(style).capHeight() * 1.9F;
+				g.round(new Rect(tx - g.dpf(2), r.cy() - sh / 2.0F, g.width(text, style) + g.dpf(4), sh), g.dpf(3), Theme.withAlpha(Theme.VIOLET, 110));
+			}
 			float end = g.text(text, style, tx, r.cy(), Theme.TEXT);
 			if (focused && (this.now / 530) % 2 == 0) {
 				float ch = g.metrics(style).capHeight() * 1.45F;
@@ -661,6 +671,77 @@ public final class Ui {
 			}
 		}
 		return text;
+	}
+
+	/**
+	 * Applies one key to the focused field's text: Ctrl+A selects all (the next input replaces it), Ctrl+C/X/V copy, cut
+	 * and paste the whole text, (Ctrl+)Backspace deletes a character (word), Enter/Escape/Tab end the editing.
+	 */
+	private String editKey(KeyEvent key, String text, int maxLength) {
+		int k = key.key();
+		if (key.isSelectAll()) {
+			this.allSelected = !text.isEmpty();
+			return text;
+		}
+		if (key.isPaste()) {
+			return this.insert(text, Minecraft.getInstance().keyboardHandler.getClipboard(), maxLength);
+		}
+		boolean selected = this.allSelected;
+		this.allSelected = false;
+		if (key.isCopy() || key.isCut()) {
+			if (text.isEmpty()) {
+				return text;
+			}
+			Minecraft.getInstance().keyboardHandler.setClipboard(text);
+			return key.isCut() ? "" : text;
+		}
+		if (k == InputConstants.KEY_BACKSPACE || k == InputConstants.KEY_DELETE) {
+			if (selected) {
+				return "";
+			}
+			if (k == InputConstants.KEY_BACKSPACE && !text.isEmpty()) {
+				return key.hasControlDownWithQuirk() ? dropLastWord(text) : text.substring(0, text.offsetByCodePoints(text.length(), -1));
+			}
+			return text;
+		}
+		if (k == InputConstants.KEY_RETURN || k == InputConstants.KEY_NUMPADENTER || k == InputConstants.KEY_ESCAPE || k == InputConstants.KEY_TAB) {
+			this.setFocus(null);
+			return text;
+		}
+		// any other key (arrows, Home, End...) keeps the text and just drops the selection, unless it is a lone modifier
+		if (isModifier(k)) {
+			this.allSelected = selected;
+		}
+		return text;
+	}
+
+	private static boolean isModifier(int key) {
+		return key == InputConstants.KEY_LSHIFT || key == InputConstants.KEY_RSHIFT || key == InputConstants.KEY_LCONTROL || key == InputConstants.KEY_RCONTROL
+			|| key == InputConstants.KEY_LALT || key == InputConstants.KEY_RALT || key == InputConstants.KEY_LGUI || key == InputConstants.KEY_RGUI;
+	}
+
+	/** Appends typed or pasted text (line breaks become spaces, other control characters are dropped), replacing a Ctrl+A selection. */
+	private String insert(String text, String added, int maxLength) {
+		StringBuilder out = new StringBuilder(this.allSelected ? "" : text);
+		this.allSelected = false;
+		added.codePoints().forEach(c -> {
+			int cp = c == '\n' || c == '\t' ? ' ' : c;
+			if (cp >= 32 && cp != 127 && out.length() + Character.charCount(cp) <= maxLength) {
+				out.appendCodePoint(cp);
+			}
+		});
+		return out.toString();
+	}
+
+	private static String dropLastWord(String text) {
+		int end = text.length();
+		while (end > 0 && text.charAt(end - 1) == ' ') {
+			end--;
+		}
+		while (end > 0 && text.charAt(end - 1) != ' ') {
+			end--;
+		}
+		return text.substring(0, end);
 	}
 
 	/** Small pill label. */

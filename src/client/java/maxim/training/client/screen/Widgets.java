@@ -1,12 +1,14 @@
 package maxim.training.client.screen;
 
 import java.util.List;
+import java.util.Locale;
 import maxim.training.client.ui.Fonts;
 import maxim.training.client.ui.Gfx;
 import maxim.training.client.ui.Rect;
 import maxim.training.client.ui.Theme;
 import maxim.training.client.ui.Ui;
 import maxim.training.core.Difficulty;
+import net.minecraft.client.KeyMapping;
 
 /** Building blocks shared by the hub pages, so every page looks the same. */
 public final class Widgets {
@@ -81,13 +83,40 @@ public final class Widgets {
 
 	/** A key cap like the ones on the keyboard. */
 	public static float keyCap(Gfx g, float x, float cy, String key) {
-		float w = Math.max(g.dpf(22), g.width(key, Fonts.TINY) + g.dpf(12));
+		float w = keyCapWidth(g, key);
 		Rect k = new Rect(x, cy - g.dpf(11), w, g.dpf(22));
 		g.round(k, g.dpf(6), 0xFF262B3D);
 		g.round(k.x(), k.bottom() - g.dpf(3), k.w(), g.dpf(3), g.dpf(6), 0xFF1A1E2C);
 		g.border(k, g.dpf(6), Theme.BORDER);
 		g.textCenter(key, Fonts.TINY, k.cx(), k.cy() - g.dpf(1), Theme.TEXT);
 		return w;
+	}
+
+	public static float keyCapWidth(Gfx g, String key) {
+		return Math.max(g.dpf(22), g.width(key, Fonts.TINY) + g.dpf(12));
+	}
+
+	/** A small key cap that fits into a line of small text. */
+	public static float keyCapSmall(Gfx g, float x, float cy, String key) {
+		float w = Math.max(g.dpf(17), g.width(key, Fonts.TINY) + g.dpf(9));
+		Rect k = new Rect(x, cy - g.dpf(8.5F), w, g.dpf(17));
+		g.round(k, g.dpf(5), 0xFF262B3D);
+		g.round(k.x(), k.bottom() - g.dpf(2), k.w(), g.dpf(2), g.dpf(5), 0xFF1A1E2C);
+		g.border(k, g.dpf(5), Theme.BORDER);
+		g.textCenter(key, Fonts.TINY, k.cx(), k.cy() - g.dpf(0.5F), Theme.TEXT_2);
+		return w;
+	}
+
+	/** A key's name for a key cap: upper case, with "Left"/"Right" shortened ("LEFT ALT" becomes "L-ALT"). */
+	public static String keyName(KeyMapping key) {
+		String name = key.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT);
+		if (name.startsWith("LEFT ")) {
+			return "L-" + name.substring(5);
+		}
+		if (name.startsWith("RIGHT ")) {
+			return "R-" + name.substring(6);
+		}
+		return name;
 	}
 
 	/** Bullet paragraph; returns its height. */

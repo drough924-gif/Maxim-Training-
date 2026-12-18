@@ -15,7 +15,9 @@ import maxim.training.client.ui.Gfx;
 import maxim.training.client.ui.Rect;
 import maxim.training.client.ui.Theme;
 import maxim.training.client.ui.Ui;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import org.jspecify.annotations.Nullable;
 
 /** The client mods like in Lunar Client: switch them on and off, change their settings and open the HUD editor. */
@@ -170,8 +172,16 @@ public class ModsTab extends Tab {
 		float nameX = tile.right() + g.dpf(12);
 		float nameW = toggle.x() - g.dpf(8) - nameX;
 		g.text(g.ellipsize(mod.name, Fonts.BODY_B, nameW), Fonts.BODY_B, nameX, tile.y() + g.dpf(11), Theme.TEXT);
-		String sub = mod.category.label + (mod.hint() != null ? "  \u00b7  " + mod.hint() : "");
-		g.text(g.ellipsize(sub, Fonts.SMALL, nameW), Fonts.SMALL, nameX, tile.y() + g.dpf(29), Theme.TEXT_3);
+		float subY = tile.y() + g.dpf(29);
+		float subEnd = g.text(mod.category.label, Fonts.SMALL, nameX, subY, Theme.TEXT_3);
+		KeyMapping key = mod.key();
+		if (key != null && !key.isUnbound()) {
+			String name = Widgets.keyName(key);
+			float capX = subEnd + g.dpf(8);
+			if (capX + Widgets.keyCapWidth(g, name) <= nameX + nameW) {
+				Widgets.keyCapSmall(g, capX, subY, name);
+			}
+		}
 
 		boolean next = ui.toggle(cid + ":on", toggle, on);
 		if (next != on) {
@@ -209,6 +219,28 @@ public class ModsTab extends Tab {
 		return two ? Math.max(leftH, rightH) : leftH + gap + rightH;
 	}
 
+	/** The mod's key as a key cap; a click on it opens Minecraft's key settings to change it. */
+	private void keyRow(Ui ui, Gfx g, Rect row, ClientMod mod, KeyMapping key) {
+		String name = key.isUnbound() ? "KEINE" : Widgets.keyName(key);
+		float capW = Widgets.keyCapWidth(g, name);
+		String hint = mod.hint();
+		Rect ctl = Widgets.settingRow(g, row, "Taste", hint != null ? hint : "", capW);
+		Rect cap = new Rect(ctl.x(), ctl.cy() - g.dpf(11), capW, g.dpf(22));
+		boolean[] click = new boolean[1];
+		float hov = ui.card("mods:page:key:" + mod.id, cap, click);
+		Widgets.keyCap(g, cap.x(), cap.cy(), name);
+		if (hov > 0.01F) {
+			g.border(cap, g.dpf(6), Theme.withAlpha(Theme.VIOLET, Math.round(220 * hov)));
+		}
+		if (ui.isHot("mods:page:key:" + mod.id)) {
+			ui.tooltip("Klick zum Ändern (Minecraft-Tastenbelegung)");
+		}
+		if (click[0]) {
+			Minecraft mc = Minecraft.getInstance();
+			mc.gui.setScreen(new KeyBindsScreen(mc.gui.screen(), mc.options));
+		}
+	}
+
 	/** Left card: what the mod does, the switch, and for HUD mods a live preview with size and position. */
 	private float info(Ui ui, Gfx g, Rect col, ClientMod mod) {
 		int color = mod.category.color;
@@ -216,7 +248,13 @@ public class ModsTab extends Tab {
 		float inner = col.w() - pad * 2;
 		float descH = g.paragraphHeight(mod.description, Fonts.BODY, inner, g.dpf(20));
 		boolean hud = mod instanceof HudMod;
-		float h = pad + g.dpf(50) + g.dpf(14) + descH + g.dpf(14) + g.dpf(ROW) + (hud ? g.dpf(160) + g.dpf(ROW) + g.dpf(50) : 0) + pad - g.dpf(10);
+		boolean livePreview = !hud && mod.hasPreview();
+		KeyMapping key = mod.key();
+		float extra = hud ? g.dpf(160) + g.dpf(ROW) + g.dpf(50) : livePreview ? g.dpf(160) : 0;
+		if (key != null) {
+			extra += g.dpf(ROW);
+		}
+		float h = pad + g.dpf(50) + g.dpf(14) + descH + g.dpf(14) + g.dpf(ROW) + extra + pad - g.dpf(10);
 		Rect r = new Rect(col.x(), col.y(), col.w(), h);
 		Widgets.panel(g, r);
 
@@ -239,6 +277,11 @@ public class ModsTab extends Tab {
 		}
 		y += g.dpf(ROW);
 
+		if (key != null) {
+			this.keyRow(ui, g, new Rect(x, y, inner, g.dpf(ROW) - g.dpf(10)), mod, key);
+			y += g.dpf(ROW);
+		}
+
 		if (mod instanceof HudMod hudMod) {
 			Rect box = new Rect(x, y, inner, g.dpf(150));
 			this.preview(ui, g, box, hudMod);
@@ -260,22 +303,38 @@ public class ModsTab extends Tab {
 				hudMod.resetPosition();
 				this.hub.toast(mod.name + ": Platz und Größe zurückgesetzt", "reset", Theme.SKY);
 			}
+		} else if (livePreview) {
+			Rect box = new Rect(x, y, inner, g.dpf(150));
+			Rect stage = this.stage(g, box);
+			ui.pushClip(box);
+			try {
+				mod.drawPreview(g, stage);
+			} catch (RuntimeException e) {
+				g.textCenter("Vorschau nicht möglich", Fonts.SMALL, box.cx(), box.cy(), Theme.TEXT_3);
+			} finally {
+				ui.popClip();
+			}
 		}
 		return h;
 	}
 
-	/** The element drawn live with sample values, on a dark sky like in game. */
-	private void preview(Ui ui, Gfx g, Rect box, HudMod mod) {
+	/** Draws the dark sky behind a preview and returns the free area inside it. */
+	private Rect stage(Gfx g, Rect box) {
 		float radius = g.dpf(12);
 		g.gradientV(box.x(), box.y(), box.w(), box.h(), 0xFF22324F, 0xFF0F1626);
 		g.cornerMask(box.x(), box.y(), box.w(), box.h(), radius, Theme.CARD);
 		g.border(box, radius, Theme.BORDER_SOFT);
 		Widgets.label(g, box.x() + g.dpf(12), box.y() + g.dpf(14), "Vorschau");
+		float top = g.dpf(26);
+		float room = g.dpf(14);
+		return new Rect(box.x() + room, box.y() + top, box.w() - room * 2, box.h() - top - room);
+	}
+
+	/** The element drawn live with sample values, on a dark sky like in game. */
+	private void preview(Ui ui, Gfx g, Rect box, HudMod mod) {
+		Rect stage = this.stage(g, box);
 		float saved = g.u;
 		try {
-			float top = g.dpf(26);
-			float room = g.dpf(14);
-			Rect stage = new Rect(box.x() + room, box.y() + top, box.w() - room * 2, box.h() - top - room);
 			g.u = saved * mod.scale();
 			HudMod.Size size = mod.measure(g, true);
 			float fit = Math.min(1.0F, Math.min(stage.w() / Math.max(1.0F, size.w()), stage.h() / Math.max(1.0F, size.h())));

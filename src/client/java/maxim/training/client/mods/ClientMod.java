@@ -3,7 +3,10 @@ package maxim.training.client.mods;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import maxim.training.client.ui.Gfx;
+import maxim.training.client.ui.Rect;
 import maxim.training.client.ui.Theme;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
 
@@ -74,9 +77,23 @@ public abstract class ClientMod {
 		return Collections.unmodifiableList(this.settings);
 	}
 
-	/** A short extra line in the mod list, for example the key to hold. */
+	/** The key this mod listens to, shown as a key cap on its card and page; null for mods without a key. */
+	public @Nullable KeyMapping key() {
+		return null;
+	}
+
+	/** What the key does, for the mod page, for example "Halten zum Zoomen". */
 	public @Nullable String hint() {
 		return null;
+	}
+
+	/** Whether the mod page shows a live preview of this mod; HUD mods always have one. */
+	public boolean hasPreview() {
+		return false;
+	}
+
+	/** Draws the preview inside {@code stage}, in pixel space; only called when {@link #hasPreview()} is true. */
+	public void drawPreview(Gfx g, Rect stage) {
 	}
 
 	protected void onEnable() {
